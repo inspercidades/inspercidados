@@ -156,3 +156,30 @@ test_that("query_dataset() reads ITBI lazily", {
   expect_gt(n, 1e6)
   expect_true("data_de_transacao" %in% colnames(itbi))
 })
+
+test_that("every release-bridge file is still published", {
+  skip_on_cran()
+  skip_if(
+    !isTRUE(as.logical(Sys.getenv("INSPERCIDADOS_RUN_LIVE", "false"))),
+    "INSPERCIDADOS_RUN_LIVE is not set"
+  )
+  skip_if_offline("github.com")
+  reg <- active_registry()
+  urls <- unlist(lapply(reg, function(entry) {
+    lapply(entry[["resources"]], function(definition) {
+      release <- definition[["release"]]
+      if (is.null(release)) {
+        return(NULL)
+      }
+      release_url(release, unlist(release[["files"]]))
+    })
+  }))
+
+  missing <- urls[vapply(
+    urls,
+    function(url) attr(curlGetHeaders(url), "status") != 200L,
+    logical(1)
+  )]
+
+  expect_equal(unname(missing), character(0))
+})

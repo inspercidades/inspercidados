@@ -33,8 +33,15 @@ live_file_names <- function(doi) {
 }
 
 # Files that belong to one registered resource.
+# Release-bridge resources are not on Dataverse yet, so they use the release
+# file list from the registry.
 live_resource_files <- function(entry, resource) {
-  file_names <- live_file_names(entry[["doi"]])
+  release <- entry[["resources"]][[resource]][["release"]]
+  file_names <- if (is.null(release)) {
+    live_file_names(entry[["doi"]])
+  } else {
+    unlist(release[["files"]], use.names = FALSE)
+  }
   if (inherits(file_names, "live_error")) {
     return(file_names)
   }

@@ -33,13 +33,14 @@ contains several annual files (e.g. \code{year = 2023}).}
 \code{data} (the downloaded tibble/sf object) and \code{docs}. When the dataset
 has a documentation workbook, that file is downloaded and returned as a
 tibble. Otherwise \code{docs} is a named list of metadata fetched from
-Dataverse (title, description, authors, DOI, URL, year). Default is
-\code{FALSE}.}
+Dataverse (title, description, authors, DOI, URL, year), or \code{NULL} for
+a resource served from a GitHub release. Default is \code{FALSE}.}
 }
 \value{
 When \code{docs = FALSE} (default): a \link[tibble:tibble]{tibble} or \code{sf}
-object with the \code{"doi"} attribute set. When \code{docs = TRUE}: a named list
-with elements \code{data} and \code{docs}.
+object with the \code{"doi"} attribute set, plus a \code{"release"} attribute
+(\code{"<repo>@<tag>"}) when the file came from a GitHub release. When
+\code{docs = TRUE}: a named list with elements \code{data} and \code{docs}.
 }
 \description{
 Downloads a registered dataset into R as a tibble or \code{sf} object. Identify
@@ -50,6 +51,12 @@ A Dataverse deposit may contain several logical resources, each distributed
 in several formats. Use \code{resource} to select the logical dataset and
 \code{format} to select its representation. Deposits with one resource, or a
 declared default, need neither argument.
+
+A few resources are temporarily served from a GitHub release while their
+Dataverse deposit is updated. \code{get_dataset()} downloads them from the
+release without any change in how they are requested, says so in a
+message, and sets a \code{"release"} attribute on the result. The \code{"doi"}
+attribute and \code{\link[=cite_dataset]{cite_dataset()}} still point to the Dataverse deposit.
 
 When \code{format} is omitted, spatial resources prefer GeoPackage and GeoJSON;
 other resources prefer RDS, Parquet, delimited text, and Excel. Formats that

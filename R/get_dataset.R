@@ -8,6 +8,12 @@
 #' `format` to select its representation. Deposits with one resource, or a
 #' declared default, need neither argument.
 #'
+#' A few resources are temporarily served from a GitHub release while their
+#' Dataverse deposit is updated. `get_dataset()` downloads them from the
+#' release without any change in how they are requested, says so in a
+#' message, and sets a `"release"` attribute on the result. The `"doi"`
+#' attribute and [cite_dataset()] still point to the Dataverse deposit.
+#'
 #' When `format` is omitted, spatial resources prefer GeoPackage and GeoJSON;
 #' other resources prefer RDS, Parquet, delimited text, and Excel. Formats that
 #' need an uninstalled suggested package are skipped.
@@ -26,12 +32,13 @@
 #'   `data` (the downloaded tibble/sf object) and `docs`. When the dataset
 #'   has a documentation workbook, that file is downloaded and returned as a
 #'   tibble. Otherwise `docs` is a named list of metadata fetched from
-#'   Dataverse (title, description, authors, DOI, URL, year). Default is
-#'   `FALSE`.
+#'   Dataverse (title, description, authors, DOI, URL, year), or `NULL` for
+#'   a resource served from a GitHub release. Default is `FALSE`.
 #'
 #' @return When `docs = FALSE` (default): a [tibble][tibble::tibble] or `sf`
-#'   object with the `"doi"` attribute set. When `docs = TRUE`: a named list
-#'   with elements `data` and `docs`.
+#'   object with the `"doi"` attribute set, plus a `"release"` attribute
+#'   (`"<repo>@<tag>"`) when the file came from a GitHub release. When
+#'   `docs = TRUE`: a named list with elements `data` and `docs`.
 #'
 #' @export
 #' @examplesIf live_examples()
@@ -93,9 +100,15 @@ get_dataset <- function(
     ))
   }
 
-  cli::cli_inform(c("i" = "Fetching file list for {.val {doi}}"))
-  files <- dataverse::dataset_files(doi_url, server = server)
-  file_names <- vapply(files, function(f) f[["label"]], character(1))
+  release <- definition[["release"]]
+  if (is.null(release)) {
+    cli::cli_inform(c("i" = "Fetching file list for {.val {doi}}"))
+    files <- dataverse::dataset_files(doi_url, server = server)
+    all_names <- vapply(files, function(f) f[["label"]], character(1))
+  } else {
+    all_names <- unlist(release[["files"]], use.names = FALSE)
+  }
+  file_names <- all_names
 
   own_pattern <- definition[["file_pattern"]]
   keep <- grepl(own_pattern, file_names, perl = TRUE)
@@ -134,15 +147,25 @@ get_dataset <- function(
   )
   ftype <- detect_file_type(target)
 
-  cli::cli_inform(c("i" = "Downloading {.val {target}}"))
-  data <- read_dv_file(target, doi_url, server, ftype)
+  if (is.null(release)) {
+    cli::cli_inform(c("i" = "Downloading {.val {target}}"))
+    data <- read_dv_file(target, doi_url, server, ftype)
+  } else {
+    cli::cli_inform(c(
+      "i" = paste0(
+        "Downloading {.val {target}} from a temporary GitHub release copy ",
+        "({.val {release$tag}}) while the Dataverse deposit is updated."
+      )
+    ))
+    data <- read_release_file(target, release, path_reader(target, ftype))
+    attr(data, "release") <- release_label(release)
+  }
   attr(data, "doi") <- doi
 
   if (!docs) {
     return(data)
   }
 
-  all_names <- vapply(files, function(f) f[["label"]], character(1))
   doc_file <- all_names[
     tools::file_ext(tolower(all_names)) %in% c("xlsx", "xls")
   ]
@@ -158,12 +181,25 @@ get_dataset <- function(
       "i" = "Loading documentation from {.val {doc_file[[1]]}}"
     ))
     rlang::check_installed("readxl", reason = "to read documentation files")
-    docs_out <- read_binary_dv_file(
-      doc_file[[1]],
-      doi_url,
-      server,
-      readxl::read_excel
-    )
+    if (is.null(release)) {
+      docs_out <- read_binary_dv_file(
+        doc_file[[1]],
+        doi_url,
+        server,
+        docs_reader(target)
+      )
+    } else {
+      docs_out <- read_release_file(
+        doc_file[[1]],
+        release,
+        docs_reader(target)
+      )
+    }
+  } else if (!is.null(release)) {
+    cli::cli_inform(c(
+      "!" = "Release {.val {release$tag}} has no documentation workbook."
+    ))
+    docs_out <- NULL
   } else {
     cli::cli_inform(c("i" = "Fetching documentation from Dataverse metadata"))
     meta <- dataverse::get_dataset(doi_url, server = server)

@@ -395,9 +395,9 @@ select_dv_file <- function(
   if (
     !is.null(filename) &&
       (!is.character(filename) ||
-         length(filename) != 1 ||
-         is.na(filename) ||
-         !nzchar(filename))
+        length(filename) != 1 ||
+        is.na(filename) ||
+        !nzchar(filename))
   ) {
     cli::cli_abort(
       "{.arg filename} must be a single non-empty string or {.code NULL}."
@@ -406,9 +406,9 @@ select_dv_file <- function(
   if (
     !is.null(file_pattern) &&
       (!is.character(file_pattern) ||
-         length(file_pattern) != 1 ||
-         is.na(file_pattern) ||
-         !nzchar(file_pattern))
+        length(file_pattern) != 1 ||
+        is.na(file_pattern) ||
+        !nzchar(file_pattern))
   ) {
     cli::cli_abort(
       "{.arg file_pattern} must be a single non-empty string or {.code NULL}."
@@ -540,6 +540,7 @@ select_dv_file <- function(
 }
 
 read_binary_dv_file <- function(filename, doi_url, server, reader) {
+  force(reader)
   raw <- dataverse::get_file_by_name(
     filename,
     dataset = doi_url,
@@ -551,90 +552,125 @@ read_binary_dv_file <- function(filename, doi_url, server, reader) {
   return(reader(tmp))
 }
 
-.readers <- list(
-  rds = function(filename, doi_url, server) {
-    read_binary_dv_file(filename, doi_url, server, readRDS)
+# File type -> function(path) that reads a local copy of the file. Used for
+# Dataverse files and for files served from a GitHub release.
+.path_readers <- list(
+  rds = readRDS,
+  csv = function(path) {
+    readr::read_delim(path, delim = ",", show_col_types = FALSE)
   },
-  csv = function(filename, doi_url, server) {
-    dataverse::get_dataframe_by_name(
-      filename,
-      dataset = doi_url,
-      server = server,
-      original = TRUE,
-      .f = function(x) readr::read_delim(x, delim = ",", show_col_types = FALSE)
-    )
+  tab = function(path) {
+    readr::read_delim(path, delim = "\t", show_col_types = FALSE)
   },
-  tab = function(filename, doi_url, server) {
-    dataverse::get_dataframe_by_name(
-      filename,
-      dataset = doi_url,
-      server = server,
-      original = TRUE,
-      .f = function(x) {
-        readr::read_delim(x, delim = "\t", show_col_types = FALSE)
-      }
-    )
+  csv_gz = function(path) {
+    readr::read_delim(path, delim = ",", show_col_types = FALSE)
   },
-  csv_gz = function(filename, doi_url, server) {
-    read_binary_dv_file(
-      filename,
-      doi_url,
-      server,
-      function(path) {
-        readr::read_delim(path, delim = ",", show_col_types = FALSE)
-      }
-    )
+  tab_gz = function(path) {
+    readr::read_delim(path, delim = "\t", show_col_types = FALSE)
   },
-  tab_gz = function(filename, doi_url, server) {
-    read_binary_dv_file(
-      filename,
-      doi_url,
-      server,
-      function(path) {
-        readr::read_delim(path, delim = "\t", show_col_types = FALSE)
-      }
-    )
-  },
-  parquet = function(filename, doi_url, server) {
-    rlang::check_installed("arrow", reason = "to read Parquet (.parquet) files")
-    read_binary_dv_file(filename, doi_url, server, arrow::read_parquet)
-  },
-  geojson = function(filename, doi_url, server) {
-    rlang::check_installed("sf", reason = "to read GeoJSON (.geojson) files")
-    read_binary_dv_file(
-      filename,
-      doi_url,
-      server,
-      function(path) sf::st_read(path, quiet = TRUE)
-    )
-  },
-  gpkg = function(filename, doi_url, server) {
-    rlang::check_installed("sf", reason = "to read GeoPackage (.gpkg) files")
-    read_binary_dv_file(
-      filename,
-      doi_url,
-      server,
-      function(path) sf::st_read(path, quiet = TRUE)
-    )
-  },
-  xlsx = function(filename, doi_url, server) {
-    rlang::check_installed(
-      "readxl",
-      reason = "to read Excel (.xlsx/.xls) files"
-    )
-    read_binary_dv_file(filename, doi_url, server, readxl::read_excel)
-  }
+  parquet = function(path) arrow::read_parquet(path),
+  geojson = function(path) sf::st_read(path, quiet = TRUE),
+  gpkg = function(path) sf::st_read(path, quiet = TRUE),
+  xlsx = function(path) readxl::read_excel(path)
 )
 
-read_dv_file <- function(filename, doi_url, server, ftype) {
-  reader <- .readers[[ftype]]
+# Suggested package each file type needs, checked before downloading.
+.reader_suggests <- list(
+  parquet = c("arrow", "to read Parquet (.parquet) files"),
+  geojson = c("sf", "to read GeoJSON (.geojson) files"),
+  gpkg = c("sf", "to read GeoPackage (.gpkg) files"),
+  xlsx = c("readxl", "to read Excel (.xlsx/.xls) files")
+)
+
+# The path reader for a file type, once its suggested package is installed.
+path_reader <- function(filename, ftype) {
+  reader <- .path_readers[[ftype]]
   if (is.null(reader)) {
     cli::cli_abort(c(
       "Unsupported file type {.val {ftype}} for {.val {filename}}.",
-      "i" = "Supported types: {.val {names(.readers)}}."
+      "i" = "Supported types: {.val {names(.path_readers)}}."
     ))
   }
-  reader(filename, doi_url, server)
+  needs <- .reader_suggests[[ftype]]
+  if (!is.null(needs)) {
+    rlang::check_installed(needs[[1]], reason = needs[[2]])
+  }
+  return(reader)
+}
+
+# Delimited text goes through Dataverse's original-format download; every
+# other type is downloaded as bytes and read from a temporary file.
+read_dv_file <- function(filename, doi_url, server, ftype) {
+  reader <- path_reader(filename, ftype)
+  if (ftype %in% c("csv", "tab")) {
+    return(dataverse::get_dataframe_by_name(
+      filename,
+      dataset = doi_url,
+      server = server,
+      original = TRUE,
+      .f = reader
+    ))
+  }
+  return(read_binary_dv_file(filename, doi_url, server, reader))
+}
+
+# Release bridge ---------------------------------------------------------------
+
+# Some resources are served from a GitHub release while their Dataverse
+# deposit catches up. The registry lists the release files, so users never
+# call the GitHub API.
+release_url <- function(release, filename) {
+  return(paste0(
+    "https://github.com/",
+    release[["repo"]],
+    "/releases/download/",
+    release[["tag"]],
+    "/",
+    filename
+  ))
+}
+
+release_label <- function(release) {
+  return(paste0(release[["repo"]], "@", release[["tag"]]))
+}
+
+# Documentation workbooks hold one "Dic. <table>" sheet per data file, named
+# after the file stem (the part after "__" for release assets). Without a
+# matching sheet, the first sheet is read.
+docs_reader <- function(target) {
+  stem <- sub(".*__", "", tools::file_path_sans_ext(sub("[.]gz$", "", target)))
+  sheet_name <- paste0("Dic. ", stem)
+  return(function(path) {
+    sheets <- readxl::excel_sheets(path)
+    sheet <- if (sheet_name %in% sheets) sheet_name else 1L
+    return(readxl::read_excel(path, sheet = sheet))
+  })
+}
+
+read_release_file <- function(filename, release, reader) {
+  # Resolve the reader first so a missing package fails before the download.
+  force(reader)
+  tmp <- tempfile(fileext = paste0(".", tools::file_ext(filename)))
+  on.exit(unlink(tmp), add = TRUE)
+  tryCatch(
+    suppressWarnings(utils::download.file(
+      release_url(release, filename),
+      tmp,
+      mode = "wb",
+      quiet = TRUE
+    )),
+    error = function(e) {
+      cli::cli_abort(
+        c(
+          "Could not download {.val {filename}} from release {.val {release$tag}}.",
+          "i" = "The temporary release copy may have been removed; please report this."
+        ),
+        parent = e,
+        call = NULL
+      )
+    }
+  )
+  return(reader(tmp))
 }
 
 # Null-coalescing operator
@@ -658,6 +694,31 @@ parquet_file_urls <- function(
   server = insper_server()
 ) {
   labels <- vapply(files, function(f) f[["label"]], character(1))
+  keep <- match_parquet_files(labels, file_pattern, year)
+  ids <- vapply(files[keep], function(f) f[["dataFile"]][["id"]], integer(1))
+  return(paste0(
+    "https://",
+    server,
+    "/api/access/datafile/",
+    ids,
+    "?gbrecs=true"
+  ))
+}
+
+# Download URLs for the parquet files of a release resource. GitHub redirects
+# each URL to a signed link that DuckDB can range-read.
+release_parquet_urls <- function(release, file_pattern, year = NULL) {
+  labels <- unlist(release[["files"]], use.names = FALSE)
+  keep <- match_parquet_files(labels, file_pattern, year)
+  return(release_url(release, labels[keep]))
+}
+
+match_parquet_files <- function(
+  labels,
+  file_pattern,
+  year = NULL,
+  call = rlang::caller_env()
+) {
   keep <- grepl(file_pattern, labels, perl = TRUE) &
     effective_ext(labels) %in% c("parquet", "pq")
   if (!is.null(year)) {
@@ -669,16 +730,9 @@ parquet_file_urls <- function(
     } else {
       "No parquet file matched this resource for {.arg year} {.val {year}}."
     }
-    cli::cli_abort(c(msg, "i" = "Files present: {.val {labels}}"))
+    cli::cli_abort(c(msg, "i" = "Files present: {.val {labels}}"), call = call)
   }
-  ids <- vapply(files[keep], function(f) f[["dataFile"]][["id"]], integer(1))
-  return(paste0(
-    "https://",
-    server,
-    "/api/access/datafile/",
-    ids,
-    "?gbrecs=true"
-  ))
+  return(keep)
 }
 
 read_parquet_sql <- function(urls) {
