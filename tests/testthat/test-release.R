@@ -69,9 +69,10 @@ local_release_mocks <- function(.env = parent.frame()) {
     .env = .env
   )
   local_mocked_bindings(
-    download.file = function(url, destfile, ..., mode = "w") {
+    download.file = function(url, destfile, method = "auto", ..., mode = "w") {
       state$urls <- c(state$urls, url)
       state$modes <- c(state$modes, mode)
+      state$methods <- c(state$methods, method)
       if (grepl("[.]parquet$", url)) {
         arrow::write_parquet(data.frame(x = 1L, y = "a"), destfile)
       } else {
@@ -154,8 +155,13 @@ test_that("get_dataset() reads the release documentation workbook", {
   skip_if_not_installed("readxl")
   state <- local_release_mocks()
   local_mocked_bindings(
-    excel_sheets = function(path) "Notas",
-    read_excel = function(path, ...) data.frame(term = "value"),
+    excel_sheets = function(path) c("Notas", "Dic. tabela_2019"),
+    read_excel = function(path, sheet = 1L, ...) {
+      if (identical(sheet, "Dic. tabela_2019")) {
+        return(data.frame(term = "value"))
+      }
+      return(data.frame(note = "not the dictionary"))
+    },
     .package = "readxl"
   )
 
@@ -335,4 +341,61 @@ test_that("documentation reads the dictionary sheet of the selected file", {
 
   docs_reader("iptu_residencial.parquet")("doc.xlsx")
   expect_equal(read_sheet, 1L)
+})
+
+test_that("release downloads use libcurl", {
+  state <- local_release_mocks()
+
+  suppressMessages(inspercidados::get_dataset(
+    "example",
+    resource = "tabela",
+    year = 2019,
+    format = "csv"
+  ))
+
+  expect_equal(state$methods, "libcurl")
+})
+
+test_that("a nonzero download status aborts before parsing", {
+  local_release_mocks()
+  local_mocked_bindings(
+    download.file = function(url, destfile, ...) {
+      writeLines("x,y", destfile)
+      return(1L)
+    },
+    .package = "utils"
+  )
+
+  expect_error(
+    suppressMessages(inspercidados::get_dataset(
+      "example",
+      resource = "tabela",
+      year = 2019,
+      format = "csv"
+    )),
+    "test-tag",
+    class = "rlang_error"
+  )
+})
+
+test_that("docs = TRUE checks for readxl before any download", {
+  state <- local_release_mocks()
+  local_mocked_bindings(
+    check_installed = function(pkg, ...) {
+      if ("readxl" %in% pkg) stop("readxl missing")
+    },
+    .package = "rlang"
+  )
+
+  expect_error(
+    suppressMessages(inspercidados::get_dataset(
+      "example",
+      resource = "tabela",
+      year = 2019,
+      format = "csv",
+      docs = TRUE
+    )),
+    "readxl missing"
+  )
+  expect_length(state$urls, 0)
 })

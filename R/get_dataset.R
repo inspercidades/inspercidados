@@ -147,6 +147,21 @@ get_dataset <- function(
   )
   ftype <- detect_file_type(target)
 
+  doc_file <- all_names[
+    tools::file_ext(tolower(all_names)) %in% c("xlsx", "xls")
+  ]
+  documentation_pattern <- definition[["documentation_pattern"]]
+  if (is.null(documentation_pattern)) {
+    doc_file <- doc_file[grepl("^documenta", doc_file, ignore.case = TRUE)]
+  } else {
+    doc_file <- doc_file[grepl(documentation_pattern, doc_file, perl = TRUE)]
+  }
+
+  # Check every reader before the first download.
+  if (docs && length(doc_file) > 0) {
+    rlang::check_installed("readxl", reason = "to read documentation files")
+  }
+
   if (is.null(release)) {
     cli::cli_inform(c("i" = "Downloading {.val {target}}"))
     data <- read_dv_file(target, doi_url, server, ftype)
@@ -166,21 +181,10 @@ get_dataset <- function(
     return(data)
   }
 
-  doc_file <- all_names[
-    tools::file_ext(tolower(all_names)) %in% c("xlsx", "xls")
-  ]
-  documentation_pattern <- definition[["documentation_pattern"]]
-  if (is.null(documentation_pattern)) {
-    doc_file <- doc_file[grepl("^documenta", doc_file, ignore.case = TRUE)]
-  } else {
-    doc_file <- doc_file[grepl(documentation_pattern, doc_file, perl = TRUE)]
-  }
-
   if (length(doc_file) > 0) {
     cli::cli_inform(c(
       "i" = "Loading documentation from {.val {doc_file[[1]]}}"
     ))
-    rlang::check_installed("readxl", reason = "to read documentation files")
     if (is.null(release)) {
       docs_out <- read_binary_dv_file(
         doc_file[[1]],

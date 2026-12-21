@@ -652,30 +652,38 @@ read_release_file <- function(filename, release, reader) {
   force(reader)
   tmp <- tempfile(fileext = paste0(".", tools::file_ext(filename)))
   on.exit(unlink(tmp), add = TRUE)
-  tryCatch(
+  abort_download <- function(parent = NULL) {
+    cli::cli_abort(
+      c(
+        paste0(
+          "Could not download {.val {filename}} from release ",
+          "{.val {release$tag}}."
+        ),
+        "i" = paste0(
+          "The temporary release copy may have been removed; ",
+          "please report this."
+        )
+      ),
+      parent = parent,
+      call = NULL,
+      .envir = parent.frame()
+    )
+  }
+  # libcurl follows GitHub's redirect to the asset; other methods can save
+  # an empty file.
+  status <- tryCatch(
     suppressWarnings(utils::download.file(
       release_url(release, filename),
       tmp,
+      method = "libcurl",
       mode = "wb",
       quiet = TRUE
     )),
-    error = function(e) {
-      cli::cli_abort(
-        c(
-          paste0(
-            "Could not download {.val {filename}} from release ",
-            "{.val {release$tag}}."
-          ),
-          "i" = paste0(
-            "The temporary release copy may have been removed; ",
-            "please report this."
-          )
-        ),
-        parent = e,
-        call = NULL
-      )
-    }
+    error = function(e) abort_download(e)
   )
+  if (!identical(as.integer(status), 0L)) {
+    abort_download()
+  }
   return(reader(tmp))
 }
 
