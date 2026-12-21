@@ -74,7 +74,10 @@ query_dataset <- function(dataset, ..., resource = NULL, year = NULL) {
     urls <- parquet_file_urls(files, definition[["file_pattern"]], year = year)
   } else {
     cli::cli_inform(c(
-      "i" = "Reading from a temporary GitHub release copy ({.val {release$tag}})."
+      "i" = paste0(
+        "Reading from a temporary GitHub release copy ",
+        "({.val {release$tag}})."
+      )
     ))
     urls <- release_parquet_urls(release, definition[["file_pattern"]], year)
   }

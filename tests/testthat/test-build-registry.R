@@ -368,7 +368,7 @@ test_that("a missing release aborts", {
   )
 })
 
-test_that("a release row keeps only the files its documentation pattern names", {
+test_that("a release row keeps only the files its docs pattern names", {
   local_global_bindings(
     dataverse_files = function(doi) dataverse_file_names,
     release_assets = function(...) c(release_asset_names, "dict_recorte.xlsx")
