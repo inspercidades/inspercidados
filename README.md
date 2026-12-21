@@ -1,7 +1,7 @@
 
 <!-- README.md is generated from README.Rmd. Please edit that file -->
 
-# Curated datasets from Insper Cidades
+# Curated datasets from Insper Cidades <a href="https://inspercidades.github.io/inspercidados/"><img src="man/figures/logo.png" align="right" height="139" alt="inspercidados website" /></a>
 
 <!-- badges: start -->
 
