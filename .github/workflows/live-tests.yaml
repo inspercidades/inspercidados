@@ -20,6 +20,23 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      # Shows whether a failure comes from a proxy in front of Dataverse
+      # (HTML body) or from Dataverse itself (JSON body). Never fails the job.
+      - name: Probe Insper Dataverse
+        run: |
+          server="https://dataverse.datascience.insper.edu.br"
+          for path in \
+            "/api/info/version" \
+            "/api/datasets/:persistentId/?persistentId=doi:10.60873/FK2/UOKFMF"
+          do
+            echo "== GET ${path}"
+            curl -sS -o body.txt -D headers.txt --max-time 20 "${server}${path}" || true
+            grep -iE '^(HTTP/|server:|content-type:|cf-ray:|x-)' headers.txt || true
+            head -c 400 body.txt || true
+            echo
+          done
+        continue-on-error: true
+
       - uses: r-lib/actions/setup-r@v2
         with:
           use-public-rspm: true
