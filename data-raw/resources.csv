@@ -1,4 +1,4 @@
-alias,resource,title,file_pattern,default,documentation_pattern
+alias,resource,title,file_pattern,default,documentation_pattern,release_tag
 itbi_sp,dados,Transações de ITBI,^itbi[.],true,^dict_itbi[.]xlsx$
 iptu_sp,dados,IPTU residencial,^iptu_residencial[.],true
 alvaras_sp,dados,Alvarás de construção,^alvaras[.],true
@@ -8,6 +8,16 @@ iptu_verticalizacao_sp,dados,Densidade populacional,^densidade_populacional[.],t
 densidade_imoveis_sp,dados,Densidade de imoveis,^iptu_censo[.],true
 geoses_sp,dados,Índice GeoSES,^geoses[.],true,^dict_geoses[.]xlsx$
 mortalidade_sp,distritos,Distritos com indicadores de mortalidade,^distritos_sp[.],true
+mortalidade_sp,serie_temporal,Série temporal por distrito e faixa etária (2010–2019),^serie_temporal_distrito__time_series[.],false,,mortalidade-sp-2026-12-19
+mortalidade_sp,serie_temporal_geral,"Série temporal por distrito, todas as idades (2010–2019)",^serie_temporal_distrito__geral_time_series[.],false,,mortalidade-sp-2026-12-19
+mortalidade_sp,recorte_2019,Recorte de 2019 por distrito e faixa etária,^recorte_2019__2019[.],false,,mortalidade-sp-2026-12-19
+mortalidade_sp,recorte_2019_geral,"Recorte de 2019 por distrito, todas as idades",^recorte_2019__geral_2019[.],false,,mortalidade-sp-2026-12-19
+mortalidade_sp,tendencia_risco,Tendência do risco relativo por faixa etária,^tendencia_risco_relativo__time_trends[.],false,,mortalidade-sp-2026-12-19
+mortalidade_sp,tendencia_risco_geral,"Tendência do risco relativo, todas as idades",^tendencia_risco_relativo__geral_time_trends[.],false,,mortalidade-sp-2026-12-19
+mortalidade_sp,materna_indicadores,Mortalidade materna: indicadores anuais por distrito,^mortalidade_materna__indicadores_anuais[.],false,,mortalidade-sp-2026-12-19
+mortalidade_sp,materna_raca_cor,Mortalidade materna: óbitos por distrito e raça/cor,^mortalidade_materna__raca_cor[.],false,,mortalidade-sp-2026-12-19
+mortalidade_sp,materna_causa_obito,Mortalidade materna: óbitos por causa (CID-10) e distrito,^mortalidade_materna__causa_obito[.],false,,mortalidade-sp-2026-12-19
+mortalidade_sp,materna_faixa_etaria,Mortalidade materna: óbitos por distrito e faixa etária,^mortalidade_materna__faixa_etaria[.],false,,mortalidade-sp-2026-12-19
 ilhas_calor_mare,dados,Medições de ilhas de calor,^ilhas_de_calor[.](parquet|tab|xlsx)$,true
 ilhas_calor_mare,pontos,Pontos das medições de ilhas de calor,^ilhas_de_calor_pontos[.],false
 qualidade_ar_mare,dados,Medições de qualidade do ar,^qualidade_do_ar[.](parquet|tab|xlsx)$,true

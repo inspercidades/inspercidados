@@ -10,17 +10,19 @@ land.
 ### `mortalidade_sp` (10.60873/FK2/CDXI9B)
 
 Version 5.0 publishes only `distritos_sp.*`, `README.txt`, and
-`Documentacao.tab`. The deposit README describes four table families that are
-still missing.
+`Documentacao.tab`. The ten table resources (`serie_temporal*`,
+`recorte_2019*`, `tendencia_risco*`, `materna_*`) are served meanwhile from the
+GitHub release `inspercidades/data-releases@mortalidade-sp-2026-12-19`.
 
-- [ ] `serie_temporal_distrito/` (`time_series`, `geral_time_series`)
-- [ ] `recorte_2019/` (`2019`, `geral_2019`)
-- [ ] `tendencia_risco_relativo/` (`time_trends`, `geral_time_trends`)
-- [ ] `mortalidade_materna/` (`indicadores_anuais`, `raca_cor`, `causa_obito`, `faixa_etaria`)
-- [ ] Add the `mortalidade_materna` resource to `data-raw/resources.csv` and rebuild the registry
-
-The pkgdown article `vignettes/articles/mortalidade-sp.Rmd` stays broken until
-this lands.
+- [ ] Wait for the four table families in the deposit:
+  `serie_temporal_distrito/`, `recorte_2019/`, `tendencia_risco_relativo/`,
+  and `mortalidade_materna/`
+- [ ] Check the deposited file names. Release assets flatten folders with `__`
+  (`mortalidade_materna__causa_obito.csv` is
+  `mortalidade_materna/causa_obito.csv` in the release's `manifest.csv`), and
+  Dataverse may publish the bare basenames. Update `file_pattern` in
+  `data-raw/resources.csv` to match.
+- [ ] Clear `release_tag` for these rows and rebuild the registry
 
 ### `alvaras_sp` and `itbi_sp` (coordinate-free versions, new DOIs)
 

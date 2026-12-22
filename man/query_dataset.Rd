@@ -36,6 +36,9 @@ Only resources distributed as parquet can be queried; use \code{\link[=get_datas
 for the others. When a resource is split into annual files and \code{year} is
 \code{NULL}, all years are combined into one table.
 
+Resources temporarily served from a GitHub release (see \code{\link[=get_dataset]{get_dataset()}})
+are read from the release instead of Dataverse.
+
 DuckDB loads \code{httpfs} from its shared extension cache or installs it on the
 first call. The cache is stored under \verb{~/.duckdb}.
 }

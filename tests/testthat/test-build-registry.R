@@ -189,3 +189,223 @@ test_that("written registries carry a schema version", {
   expect_named(datasets[["datasets"]], "alias")
   expect_named(projects[["projects"]], "project")
 })
+
+# Release bridge --------------------------------------------------------------
+
+# build_registry.R is sourced into the global environment, so its network
+# helpers are replaced there for the duration of one test.
+local_global_bindings <- function(..., .env = parent.frame()) {
+  values <- list(...)
+  old <- mget(names(values), envir = globalenv(), ifnotfound = list(NULL))
+  list2env(values, envir = globalenv())
+  withr::defer(
+    for (name in names(old)) {
+      if (is.null(old[[name]])) {
+        rm(list = name, envir = globalenv())
+      } else {
+        assign(name, old[[name]], envir = globalenv())
+      }
+    },
+    envir = .env
+  )
+  return(invisible(NULL))
+}
+
+release_tag <- "mortalidade-sp-2026-12-19"
+
+release_asset_names <- c(
+  "Documentacao.xlsx",
+  "README.txt",
+  "manifest.csv",
+  paste0("recorte_2019__2019.", c("csv", "parquet", "xlsx")),
+  paste0("recorte_2019__geral_2019.", c("csv", "parquet", "xlsx")),
+  paste0("serie_temporal_distrito__time_series.", c("csv", "parquet", "xlsx"))
+)
+
+new_release_inputs <- function(
+  release_patterns = c(
+    recorte_2019 = "^recorte_2019__2019[.]",
+    serie_temporal = "^serie_temporal_distrito__time_series[.]"
+  )
+) {
+  catalog <- suppressMessages(prepare_catalog(new_catalog_row()))
+  aliases <- data.frame(
+    doi = catalog$doi,
+    alias = "mortalidade_sp",
+    primary = TRUE,
+    project = NA_character_,
+    notes = NA_character_,
+    stringsAsFactors = FALSE
+  )
+  n <- length(release_patterns)
+  resources <- data.frame(
+    alias = "mortalidade_sp",
+    resource = c("distritos", names(release_patterns)),
+    title = c("Distritos", rep("Tabela", n)),
+    file_pattern = c("^mortalidade_distritos[.]", unname(release_patterns)),
+    default = c(TRUE, rep(FALSE, n)),
+    documentation_pattern = NA_character_,
+    release_tag = c(NA_character_, rep(release_tag, n)),
+    stringsAsFactors = FALSE
+  )
+  retired <- data.frame(
+    alias = character(),
+    doi = character(),
+    superseded_by = character(),
+    reason = character()
+  )
+  return(list(
+    catalog = catalog,
+    aliases = aliases,
+    resources = resources,
+    retired = retired
+  ))
+}
+
+dataverse_file_names <- c(
+  "mortalidade_distritos.csv",
+  "mortalidade_distritos.parquet",
+  "Documentacao.xlsx"
+)
+
+build_release_registry <- function(inputs) {
+  return(suppressMessages(build_dataset_registry(
+    inputs$catalog,
+    inputs$aliases,
+    inputs$resources,
+    inputs$retired
+  )))
+}
+
+test_that("release resources are built from the release asset list", {
+  calls <- list()
+  local_global_bindings(
+    dataverse_files = function(doi) dataverse_file_names,
+    release_assets = function(...) {
+      calls[[length(calls) + 1L]] <<- list(...)
+      return(release_asset_names)
+    }
+  )
+
+  entry <- build_release_registry(new_release_inputs())$mortalidade_sp
+  recorte <- entry$resources$recorte_2019
+
+  expect_true(any(vapply(calls, \(x) release_tag %in% unlist(x), logical(1))))
+  expect_equal(recorte$formats, c("csv", "parquet", "xlsx"))
+  expect_equal(recorte$years, "2019")
+  expect_false(recorte$is_spatial)
+  expect_false(recorte$default)
+  expect_equal(recorte$release$repo, "inspercidades/data-releases")
+  expect_equal(recorte$release$tag, release_tag)
+  expect_setequal(
+    unlist(recorte$release$files),
+    c(
+      paste0("recorte_2019__2019.", c("csv", "parquet", "xlsx")),
+      "Documentacao.xlsx"
+    )
+  )
+  expect_equal(entry$resources$serie_temporal$years, character())
+  expect_equal(entry$formats, c("csv", "parquet", "xlsx"))
+})
+
+test_that("Dataverse resources ignore the release bridge", {
+  inputs <- new_release_inputs()
+  local_global_bindings(
+    dataverse_files = function(doi) dataverse_file_names,
+    release_assets = function(...) stop("GitHub must not be contacted")
+  )
+  inputs$resources <- inputs$resources[1, , drop = FALSE]
+
+  distritos <- build_release_registry(inputs)$mortalidade_sp$resources$distritos
+
+  expect_identical(
+    distritos,
+    list(
+      title = "Distritos",
+      file_pattern = "^mortalidade_distritos[.]",
+      documentation_pattern = NULL,
+      formats = c("csv", "parquet"),
+      is_spatial = FALSE,
+      years = character(),
+      default = TRUE
+    )
+  )
+})
+
+test_that("a release resource does not change its Dataverse sibling", {
+  local_global_bindings(
+    dataverse_files = function(doi) dataverse_file_names,
+    release_assets = function(...) release_asset_names
+  )
+
+  entry <- build_release_registry(new_release_inputs())$mortalidade_sp
+
+  expect_null(entry$resources$distritos$release)
+  expect_equal(entry$resources$distritos$formats, c("csv", "parquet"))
+  expect_true(entry$resources$distritos$default)
+})
+
+test_that("a release resource that matches no asset aborts", {
+  local_global_bindings(
+    dataverse_files = function(doi) dataverse_file_names,
+    release_assets = function(...) release_asset_names
+  )
+  inputs <- new_release_inputs(c(materna = "^mortalidade_materna__raca_cor[.]"))
+
+  expect_error(build_release_registry(inputs), release_tag, fixed = TRUE)
+})
+
+test_that("a missing release aborts", {
+  local_global_bindings(
+    dataverse_files = function(doi) dataverse_file_names,
+    release_assets = function(...) NULL
+  )
+
+  expect_error(
+    build_release_registry(new_release_inputs()),
+    release_tag,
+    fixed = TRUE
+  )
+})
+
+test_that("a release row keeps only the files its docs pattern names", {
+  local_global_bindings(
+    dataverse_files = function(doi) dataverse_file_names,
+    release_assets = function(...) c(release_asset_names, "dict_recorte.xlsx")
+  )
+  inputs <- new_release_inputs(c(recorte_2019 = "^recorte_2019__2019[.]"))
+  inputs$resources$documentation_pattern[2] <- "^dict_recorte"
+
+  recorte <- build_release_registry(
+    inputs
+  )$mortalidade_sp$resources$recorte_2019
+
+  expect_equal(recorte$documentation_pattern, "^dict_recorte")
+  expect_setequal(
+    unlist(recorte$release$files),
+    c(
+      paste0("recorte_2019__2019.", c("csv", "parquet", "xlsx")),
+      "dict_recorte.xlsx"
+    )
+  )
+})
+
+test_that("release_assets() tells a missing release from a failed request", {
+  skip_if_not_installed("curl")
+  status <- 404L
+  local_mocked_bindings(
+    curl_fetch_memory = function(url, ...) {
+      list(
+        status_code = status,
+        content = charToRaw('{"assets": [{"name": "a.csv"}]}')
+      )
+    },
+    .package = "curl"
+  )
+
+  expect_null(release_assets("tag"))
+  status <- 403L
+  expect_error(release_assets("tag"), "403")
+  status <- 200L
+  expect_equal(release_assets("tag"), "a.csv")
+})

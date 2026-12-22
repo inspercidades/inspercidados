@@ -33,7 +33,7 @@ inst/projects.json          <- project slug -> title, repo_url, visibility, memb
 inst/scripts/               <- standalone pipeline scripts shipped with the package
 data-raw/build_registry.R   <- Google Sheet + Dataverse API -> both JSON files
 data-raw/aliases.csv        <- DOI -> alias, project
-data-raw/resources.csv      <- alias -> resource, file pattern, title, default
+data-raw/resources.csv      <- alias -> resource, file pattern, title, default, release tag
 data-raw/projects.csv       <- project -> repo URL, visibility
 data-raw/retired.csv        <- aliases that no longer resolve
 data-raw/TODO.md            <- deposit and catalog backlog awaiting others
@@ -115,6 +115,21 @@ bump it (and the copy in `build_registry.R`) only when older code would
 misread an entry. Additive fields need no bump. `R CMD check` and the test
 suite always use the shipped copy; `options(inspercidados.registry =
 "bundled")` does the same for users.
+
+**The release bridge serves resources Dataverse does not have yet.** Dataverse
+uploads lag one to two months behind the data. A resource whose `release_tag`
+column in `data-raw/resources.csv` is filled is built from that GitHub release
+of `inspercidades/data-releases` instead of the deposit. `build_registry.R`
+lists the release assets through the GitHub API, matches the resource pattern
+against them, and writes a `release` field (`repo`, `tag`, and `files`, which
+holds the resource's data files plus the release's documentation workbook).
+`get_dataset()` and `query_dataset()` then download from
+`https://github.com/<repo>/releases/download/<tag>/<file>` without calling
+Dataverse or the GitHub API, and the result carries a `release` attribute
+(`"<repo>@<tag>"`) next to `doi`. Dataverse stays the source of truth:
+`cite_dataset()` cites the DOI, and the bridge ends when the deposit catches
+up. The first case is `mortalidade_sp`, whose ten table resources come from
+`mortalidade-sp-2026-12-19` while `distritos` stays on Dataverse.
 
 Example registry entry (shown unwrapped):
 
@@ -223,6 +238,12 @@ reintroduce a local `replication_scripts/` mirror.
   is a stale local snapshot. `build_registry.R` reads the live Google Sheet.
 - **The catalog is a subset.** Many Insper Dataverse deposits are not curated
   into the package. Absence from `list_datasets()` is not a bug.
+- **The release bridge is temporary.** Once the deposit holds the files, clear
+  `release_tag` for those rows and rebuild. Release asset names flatten
+  folders with `__` (`mortalidade_materna__causa_obito.csv` is
+  `mortalidade_materna/causa_obito.csv`, see the release's `manifest.csv`),
+  and Dataverse may publish the bare basenames. Check the deposited names and
+  update `file_pattern` too, or the rebuild aborts with "matched no files".
 
 ## get_dataset() Flexible Parameters
 

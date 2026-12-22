@@ -220,9 +220,149 @@
           "is_spatial": true,
           "years": [],
           "default": true
+        },
+        "serie_temporal": {
+          "title": "Série temporal por distrito e faixa etária (2010–2019)",
+          "file_pattern": "^serie_temporal_distrito__time_series[.]",
+          "documentation_pattern": null,
+          "formats": ["csv", "parquet", "xlsx"],
+          "is_spatial": false,
+          "years": [],
+          "default": false,
+          "release": {
+            "repo": "inspercidades/data-releases",
+            "tag": "mortalidade-sp-2026-12-19",
+            "files": ["serie_temporal_distrito__time_series.csv", "serie_temporal_distrito__time_series.parquet", "serie_temporal_distrito__time_series.xlsx", "Documentacao.xlsx"]
+          }
+        },
+        "serie_temporal_geral": {
+          "title": "Série temporal por distrito, todas as idades (2010–2019)",
+          "file_pattern": "^serie_temporal_distrito__geral_time_series[.]",
+          "documentation_pattern": null,
+          "formats": ["csv", "parquet", "xlsx"],
+          "is_spatial": false,
+          "years": [],
+          "default": false,
+          "release": {
+            "repo": "inspercidades/data-releases",
+            "tag": "mortalidade-sp-2026-12-19",
+            "files": ["serie_temporal_distrito__geral_time_series.csv", "serie_temporal_distrito__geral_time_series.parquet", "serie_temporal_distrito__geral_time_series.xlsx", "Documentacao.xlsx"]
+          }
+        },
+        "recorte_2019": {
+          "title": "Recorte de 2019 por distrito e faixa etária",
+          "file_pattern": "^recorte_2019__2019[.]",
+          "documentation_pattern": null,
+          "formats": ["csv", "parquet", "xlsx"],
+          "is_spatial": false,
+          "years": "2019",
+          "default": false,
+          "release": {
+            "repo": "inspercidades/data-releases",
+            "tag": "mortalidade-sp-2026-12-19",
+            "files": ["recorte_2019__2019.csv", "recorte_2019__2019.parquet", "recorte_2019__2019.xlsx", "Documentacao.xlsx"]
+          }
+        },
+        "recorte_2019_geral": {
+          "title": "Recorte de 2019 por distrito, todas as idades",
+          "file_pattern": "^recorte_2019__geral_2019[.]",
+          "documentation_pattern": null,
+          "formats": ["csv", "parquet", "xlsx"],
+          "is_spatial": false,
+          "years": "2019",
+          "default": false,
+          "release": {
+            "repo": "inspercidades/data-releases",
+            "tag": "mortalidade-sp-2026-12-19",
+            "files": ["recorte_2019__geral_2019.csv", "recorte_2019__geral_2019.parquet", "recorte_2019__geral_2019.xlsx", "Documentacao.xlsx"]
+          }
+        },
+        "tendencia_risco": {
+          "title": "Tendência do risco relativo por faixa etária",
+          "file_pattern": "^tendencia_risco_relativo__time_trends[.]",
+          "documentation_pattern": null,
+          "formats": ["csv", "parquet", "xlsx"],
+          "is_spatial": false,
+          "years": [],
+          "default": false,
+          "release": {
+            "repo": "inspercidades/data-releases",
+            "tag": "mortalidade-sp-2026-12-19",
+            "files": ["tendencia_risco_relativo__time_trends.csv", "tendencia_risco_relativo__time_trends.parquet", "tendencia_risco_relativo__time_trends.xlsx", "Documentacao.xlsx"]
+          }
+        },
+        "tendencia_risco_geral": {
+          "title": "Tendência do risco relativo, todas as idades",
+          "file_pattern": "^tendencia_risco_relativo__geral_time_trends[.]",
+          "documentation_pattern": null,
+          "formats": ["csv", "parquet", "xlsx"],
+          "is_spatial": false,
+          "years": [],
+          "default": false,
+          "release": {
+            "repo": "inspercidades/data-releases",
+            "tag": "mortalidade-sp-2026-12-19",
+            "files": ["tendencia_risco_relativo__geral_time_trends.csv", "tendencia_risco_relativo__geral_time_trends.parquet", "tendencia_risco_relativo__geral_time_trends.xlsx", "Documentacao.xlsx"]
+          }
+        },
+        "materna_indicadores": {
+          "title": "Mortalidade materna: indicadores anuais por distrito",
+          "file_pattern": "^mortalidade_materna__indicadores_anuais[.]",
+          "documentation_pattern": null,
+          "formats": ["csv", "parquet", "xlsx"],
+          "is_spatial": false,
+          "years": [],
+          "default": false,
+          "release": {
+            "repo": "inspercidades/data-releases",
+            "tag": "mortalidade-sp-2026-12-19",
+            "files": ["mortalidade_materna__indicadores_anuais.csv", "mortalidade_materna__indicadores_anuais.parquet", "mortalidade_materna__indicadores_anuais.xlsx", "Documentacao.xlsx"]
+          }
+        },
+        "materna_raca_cor": {
+          "title": "Mortalidade materna: óbitos por distrito e raça/cor",
+          "file_pattern": "^mortalidade_materna__raca_cor[.]",
+          "documentation_pattern": null,
+          "formats": ["csv", "parquet", "xlsx"],
+          "is_spatial": false,
+          "years": [],
+          "default": false,
+          "release": {
+            "repo": "inspercidades/data-releases",
+            "tag": "mortalidade-sp-2026-12-19",
+            "files": ["mortalidade_materna__raca_cor.csv", "mortalidade_materna__raca_cor.parquet", "mortalidade_materna__raca_cor.xlsx", "Documentacao.xlsx"]
+          }
+        },
+        "materna_causa_obito": {
+          "title": "Mortalidade materna: óbitos por causa (CID-10) e distrito",
+          "file_pattern": "^mortalidade_materna__causa_obito[.]",
+          "documentation_pattern": null,
+          "formats": ["csv", "parquet", "xlsx"],
+          "is_spatial": false,
+          "years": [],
+          "default": false,
+          "release": {
+            "repo": "inspercidades/data-releases",
+            "tag": "mortalidade-sp-2026-12-19",
+            "files": ["mortalidade_materna__causa_obito.csv", "mortalidade_materna__causa_obito.parquet", "mortalidade_materna__causa_obito.xlsx", "Documentacao.xlsx"]
+          }
+        },
+        "materna_faixa_etaria": {
+          "title": "Mortalidade materna: óbitos por distrito e faixa etária",
+          "file_pattern": "^mortalidade_materna__faixa_etaria[.]",
+          "documentation_pattern": null,
+          "formats": ["csv", "parquet", "xlsx"],
+          "is_spatial": false,
+          "years": [],
+          "default": false,
+          "release": {
+            "repo": "inspercidades/data-releases",
+            "tag": "mortalidade-sp-2026-12-19",
+            "files": ["mortalidade_materna__faixa_etaria.csv", "mortalidade_materna__faixa_etaria.parquet", "mortalidade_materna__faixa_etaria.xlsx", "Documentacao.xlsx"]
+          }
         }
       },
-      "formats": ["geojson", "gpkg", "parquet"],
+      "formats": ["csv", "geojson", "gpkg", "parquet", "xlsx"],
       "is_spatial": true,
       "status": "active"
     },

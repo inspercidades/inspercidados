@@ -13,6 +13,9 @@ tryCatch(Sys.setlocale("LC_ALL", "en_US.UTF-8"), error = \(e) NULL)
 sheet_id <- "1pg85pVZ76XW9P9N8RyoK56nKND7u8304sy2z7QfwYM8"
 sheet_tab <- "Catálogo de dados"
 server <- "https://dataverse.datascience.insper.edu.br"
+# Temporary home for resources whose Dataverse upload lags behind. A resource
+# with a release_tag in resources.csv is built from that release's assets.
+release_repo <- "inspercidades/data-releases"
 
 allowed_themes <- c(
   "Clima e Meio Ambiente",
@@ -466,9 +469,31 @@ dataverse_files <- function(doi) {
   return(files)
 }
 
+# Asset names of a GitHub release, or NULL when the release does not exist.
+# Any other failed request (rate limit, outage) aborts with its HTTP status.
+release_assets <- function(tag, repo = release_repo) {
+  url <- sprintf("https://api.github.com/repos/%s/releases/tags/%s", repo, tag)
+  response <- curl::curl_fetch_memory(url)
+  if (response$status_code == 404) {
+    return(NULL)
+  }
+  if (response$status_code != 200) {
+    cli::cli_abort(
+      "GitHub returned HTTP {response$status_code} for release {.val {tag}}."
+    )
+  }
+  body <- jsonlite::fromJSON(
+    rawToChar(response$content),
+    simplifyVector = FALSE
+  )
+  assets <- vapply(body$assets, \(x) x$name, character(1))
+  return(assets)
+}
+
 build_dataset_registry <- function(catalog, aliases, resources, retired) {
   registry <- list()
   files_cache <- list()
+  release_cache <- list()
   keyword_columns <- catalog_keyword_columns(catalog)
   for (index in seq_len(nrow(aliases))) {
     alias <- aliases$alias[index]
@@ -490,7 +515,18 @@ build_dataset_registry <- function(catalog, aliases, resources, retired) {
     for (resource_index in seq_len(nrow(definitions))) {
       resource <- definitions$resource[resource_index]
       pattern <- definitions$file_pattern[resource_index]
-      own <- grep(pattern, files, value = TRUE, perl = TRUE)
+      tag <- definitions$release_tag[resource_index] %||% NULL
+      source_files <- files
+      if (!is.null(tag)) {
+        if (is.null(release_cache[[tag]])) {
+          release_cache[[tag]] <- release_assets(tag) %||%
+            cli::cli_abort(
+              "Release {.val {tag}} for {.val {alias}}/{.val {resource}} was not found in {.val {release_repo}}."
+            )
+        }
+        source_files <- release_cache[[tag]]
+      }
+      own <- grep(pattern, source_files, value = TRUE, perl = TRUE)
       own <- own[file_ext_each(own) %in% data_exts]
       overlap <- intersect(own, matched_files)
       if (length(overlap) > 0) {
@@ -498,7 +534,12 @@ build_dataset_registry <- function(catalog, aliases, resources, retired) {
           "Resource {.val {resource}} for {.val {alias}} overlaps another resource: {.val {overlap}}."
         )
       }
-      if (length(files) > 0 && length(own) == 0) {
+      if (!is.null(tag) && length(own) == 0) {
+        cli::cli_abort(
+          "Resource {.val {resource}} for {.val {alias}} matched no assets in release {.val {tag}}."
+        )
+      }
+      if (is.null(tag) && length(files) > 0 && length(own) == 0) {
         cli::cli_abort(
           "Resource {.val {resource}} for {.val {alias}} matched no files in {.val {doi}}."
         )
@@ -511,10 +552,10 @@ build_dataset_registry <- function(catalog, aliases, resources, retired) {
         NULL
       if (
         !is.null(documentation_pattern) &&
-          !any(grepl(documentation_pattern, files, perl = TRUE))
+          !any(grepl(documentation_pattern, source_files, perl = TRUE))
       ) {
         cli::cli_abort(
-          "Documentation pattern for {.val {alias}}/{.val {resource}} matched no files in {.val {doi}}."
+          "Documentation pattern for {.val {alias}}/{.val {resource}} matched no files in {.val {tag %||% doi}}."
         )
       }
       years <- unique(unlist(stringr::str_extract_all(
@@ -531,6 +572,19 @@ build_dataset_registry <- function(catalog, aliases, resources, retired) {
         years = years,
         default = isTRUE(definitions$default[resource_index])
       )
+      if (!is.null(tag)) {
+        docs <- grep(
+          documentation_pattern %||% "(?i)^documenta",
+          source_files,
+          value = TRUE,
+          perl = TRUE
+        )
+        resource_list[[resource]]$release <- list(
+          repo = release_repo,
+          tag = tag,
+          files = c(own, docs)
+        )
+      }
     }
     if (length(files) == 0) {
       cli::cli_warn(
