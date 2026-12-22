@@ -17,7 +17,7 @@ the result into R."><meta property="og:image" content="https://inspercidades.git
 
     <a class="navbar-brand me-2" href="../index.html">inspercidados</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -101,6 +101,8 @@ with the <code>"doi"</code> attribute set.</p>
     <p>Only resources distributed as parquet can be queried; use <code><a href="get_dataset.html">get_dataset()</a></code>
 for the others. When a resource is split into annual files and <code>year</code> is
 <code>NULL</code>, all years are combined into one table.</p>
+<p>Resources temporarily served from a GitHub release (see <code><a href="get_dataset.html">get_dataset()</a></code>)
+are read from the release instead of Dataverse.</p>
 <p>DuckDB loads <code>httpfs</code> from its shared extension cache or installs it on the
 first call. The cache is stored under <code>~/.duckdb</code>.</p>
     </div>

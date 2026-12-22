@@ -1,5 +1,22 @@
 # Changelog
 
+## inspercidados 0.6.0
+
+- Added ten table resources to `mortalidade_sp` (time series, 2019
+  snapshot, relative-risk trends, and maternal mortality tables). They
+  are served from a temporary GitHub release until the Dataverse deposit
+  catches up.
+  [`get_dataset()`](https://inspercidades.github.io/inspercidados/reference/get_dataset.md)
+  says so when downloading and sets a `release` attribute on the result.
+- Added
+  [`query_dataset()`](https://inspercidades.github.io/inspercidados/reference/query_dataset.md)
+  support for resources served from a GitHub release.
+- Changed `get_dataset(docs = TRUE)` to read the workbook’s
+  `Dic. <table>` sheet for the selected file when one exists, instead of
+  always the first sheet.
+- Release-served resources need version 0.6.0. Version 0.5.0 reads the
+  updated registry and lists them, but cannot download them.
+
 ## inspercidados 0.5.0
 
 - Added the 2004–2021 Alvarás deposit as `alvaras_sp_2004_2021`,

@@ -53,15 +53,16 @@ get_dataset(
   (the downloaded tibble/sf object) and `docs`. When the dataset has a
   documentation workbook, that file is downloaded and returned as a
   tibble. Otherwise `docs` is a named list of metadata fetched from
-  Dataverse (title, description, authors, DOI, URL, year). Default is
-  `FALSE`.
+  Dataverse (title, description, authors, DOI, URL, year), or `NULL` for
+  a resource served from a GitHub release. Default is `FALSE`.
 
 ## Value
 
 When `docs = FALSE` (default): a
 [tibble](https://tibble.tidyverse.org/reference/tibble.html) or `sf`
-object with the `"doi"` attribute set. When `docs = TRUE`: a named list
-with elements `data` and `docs`.
+object with the `"doi"` attribute set, plus a `"release"` attribute
+(`"<repo>@<tag>"`) when the file came from a GitHub release. When
+`docs = TRUE`: a named list with elements `data` and `docs`.
 
 ## Details
 
@@ -69,6 +70,14 @@ A Dataverse deposit may contain several logical resources, each
 distributed in several formats. Use `resource` to select the logical
 dataset and `format` to select its representation. Deposits with one
 resource, or a declared default, need neither argument.
+
+A few resources are temporarily served from a GitHub release while their
+Dataverse deposit is updated. `get_dataset()` downloads them from the
+release without any change in how they are requested, says so in a
+message, and sets a `"release"` attribute on the result. The `"doi"`
+attribute and
+[`cite_dataset()`](https://inspercidades.github.io/inspercidados/reference/cite_dataset.md)
+still point to the Dataverse deposit.
 
 When `format` is omitted, spatial resources prefer GeoPackage and
 GeoJSON; other resources prefer RDS, Parquet, delimited text, and Excel.

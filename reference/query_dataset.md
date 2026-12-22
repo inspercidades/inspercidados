@@ -51,6 +51,10 @@ Only resources distributed as parquet can be queried; use
 for the others. When a resource is split into annual files and `year` is
 `NULL`, all years are combined into one table.
 
+Resources temporarily served from a GitHub release (see
+[`get_dataset()`](https://inspercidades.github.io/inspercidados/reference/get_dataset.md))
+are read from the release instead of Dataverse.
+
 DuckDB loads `httpfs` from its shared extension cache or installs it on
 the first call. The cache is stored under `~/.duckdb`.
 

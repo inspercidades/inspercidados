@@ -9,7 +9,7 @@ the dataset by its short alias; use get_dataverse() for a DOI or URL."><meta pro
 
     <a class="navbar-brand me-2" href="../index.html">inspercidados</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -96,15 +96,16 @@ contains several annual files (e.g. <code>year = 2023</code>).</p></dd>
 <code>data</code> (the downloaded tibble/sf object) and <code>docs</code>. When the dataset
 has a documentation workbook, that file is downloaded and returned as a
 tibble. Otherwise <code>docs</code> is a named list of metadata fetched from
-Dataverse (title, description, authors, DOI, URL, year). Default is
-<code>FALSE</code>.</p></dd>
+Dataverse (title, description, authors, DOI, URL, year), or <code>NULL</code> for
+a resource served from a GitHub release. Default is <code>FALSE</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>When <code>docs = FALSE</code> (default): a <a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a> or <code>sf</code>
-object with the <code>"doi"</code> attribute set. When <code>docs = TRUE</code>: a named list
-with elements <code>data</code> and <code>docs</code>.</p>
+object with the <code>"doi"</code> attribute set, plus a <code>"release"</code> attribute
+(<code>"&lt;repo&gt;@&lt;tag&gt;"</code>) when the file came from a GitHub release. When
+<code>docs = TRUE</code>: a named list with elements <code>data</code> and <code>docs</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -112,6 +113,11 @@ with elements <code>data</code> and <code>docs</code>.</p>
 in several formats. Use <code>resource</code> to select the logical dataset and
 <code>format</code> to select its representation. Deposits with one resource, or a
 declared default, need neither argument.</p>
+<p>A few resources are temporarily served from a GitHub release while their
+Dataverse deposit is updated. <code>get_dataset()</code> downloads them from the
+release without any change in how they are requested, says so in a
+message, and sets a <code>"release"</code> attribute on the result. The <code>"doi"</code>
+attribute and <code><a href="cite_dataset.html">cite_dataset()</a></code> still point to the Dataverse deposit.</p>
 <p>When <code>format</code> is omitted, spatial resources prefer GeoPackage and GeoJSON;
 other resources prefer RDS, Parquet, delimited text, and Excel. Formats that
 need an uninstalled suggested package are skipped.</p>
