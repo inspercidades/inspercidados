@@ -40,13 +40,7 @@ The package supports open and reproducible research in two ways.
 
 ## Installation
 
-Install the stable version from CRAN.
-
-```r
-install.packages("inspercidados")
-```
-
-Install the development version from
+Install the package from
 [R-universe](https://inspercidades.r-universe.dev/inspercidados).
 
 ```r

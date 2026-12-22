@@ -37,6 +37,17 @@ on OneDrive. `alvaras_sp_2004_2021` stays as it is.
 - [ ] In the sheet, mark the old rows "Arquivado" and add rows with the new
       DOIs under the same aliases, then rebuild the registry
 
+### `geoses_sp` (10.60873/FK2/7IXFPX)
+
+The live tests of 2026-12-07 found no public version of this deposit
+("Dataset version :latest of dataset 358 not found"), so the alias fails.
+DataCite still lists version 5.0 with 11 files, updated on 2026-10-16.
+
+- [ ] Ask CDIA whether the deposit was withdrawn, replaced, or left unpublished
+- [ ] If it returns, rerun the live tests. If it was replaced, update the DOI in
+      the sheet. If it was withdrawn, add the alias to `data-raw/retired.csv`.
+      Rebuild the registry in the last two cases.
+
 ## Catalog changes
 
 The Google Sheet drives the registry through `data-raw/build_registry.R`. Make
