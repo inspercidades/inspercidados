@@ -2,12 +2,13 @@
 
 Internal planning note. This file lives in `data-raw/`, which `.Rbuildignore`
 excludes from the R build and pkgdown never renders. It describes how to build
-a Python client with function parity to the R package at version 0.5.0. No
+a Python client with function parity to the R package at version 0.6.0. No
 Python code exists yet.
 
 Every contract below comes from the R sources (`R/*.R`), `NAMESPACE`,
 `inst/datasets.json`, `inst/projects.json`, the test suite, and `AGENTS.md`
-as of commit `bb591d5`. Where the code and `AGENTS.md` disagree, the code wins.
+as of tag `v0.6.0` (commit `8b6bc56`). Where the code and `AGENTS.md`
+disagree, the code wins.
 
 ## Goal and scope
 
@@ -80,6 +81,9 @@ Registry shapes the reader must normalize (checked against the current
   `_unpublished_23`.
 - `resources.<name>.documentation_pattern` is a string or `null`.
 - `list_datasets()` treats a missing `status` as `"active"`.
+- `resources.<name>.release` is absent or an object with `repo`, `tag`, and
+  `files`. `files` lists the resource's data files plus the release's
+  documentation workbook. See "Release bridge" below.
 
 ### Identifier resolution (`resolve_dataset()`)
 
@@ -158,6 +162,31 @@ Format preference (`format_priority()`), with unavailable readers removed:
 R keeps `rds`, `tab`, `csv`, and `xlsx` in the list even when their reader is
 missing; only `parquet` and the spatial formats depend on installed packages.
 
+### Release bridge
+
+Dataverse uploads lag one to two months behind the data, so a resource can
+carry a `release` field that serves its files from a GitHub release until the
+deposit catches up. The first case is `mortalidade_sp`: its ten table
+resources come from `inspercidades/data-releases@mortalidade-sp-2026-12-19`,
+while `distritos` stays on Dataverse.
+
+- When `release` is present, the file listing is `release.files`. Do not call
+  Dataverse or the GitHub API.
+- Download from
+  `https://github.com/<repo>/releases/download/<tag>/<file>`, following
+  redirects. A non-200 response or a network error raises "Could not
+  download <file> from release <tag>" and asks the user to report it. R checks
+  the `download.file()` status because some methods save an empty file
+  instead of failing.
+- Attach `df.attrs["release"] = "<repo>@<tag>"` next to `doi`.
+- `cite_dataset()` still cites the DOI. The bridge never changes citations.
+- Release asset names flatten folders with `__`
+  (`mortalidade_materna__causa_obito.csv`). Nothing in the client parses this
+  except the documentation sheet choice below.
+- Installed 0.5.0 lists release resources but cannot download them. The
+  registry `schema_version` stayed at 1 on purpose, so the Python client must
+  support `release` from its first version.
+
 ### Downloads
 
 `get_dataset(dataset, *, resource=None, year=None, format=None, docs=False)`:
@@ -169,19 +198,28 @@ missing; only `parquet` and the spatial formats depend on installed packages.
 4. `year` must be a single scalar or `None`.
 5. If the resource is spatial, `format` is `None`, and the spatial reader is
    missing, warn and fall back.
-6. List deposit files, keep those matching the resource's `file_pattern`
-   (raise "deposit may have been restructured" if none).
+6. List deposit files, or take `release.files` for a release resource. Keep
+   those matching the resource's `file_pattern` (raise "deposit may have been
+   restructured" if none).
 7. Lower-case `format` and require it in the resource's `formats`. Filter by
    effective extension. Note that `format="xlsx"` does not match `.xls`.
 8. Call `select_dv_file(strict=True)` with `prefer = [format]` or the
    priority list.
-9. Read the file and attach the DOI (`df.attrs["doi"]`).
-10. With `docs=True`, search all deposit files, not only the resource's, for
-    `.xlsx`/`.xls` names matching `documentation_pattern`, or `^documenta`
-    (case-insensitive) when the pattern is null. Read the first match.
-    Otherwise return Dataverse metadata as a dict with `title`,
-    `description`, `authors`, `doi`, `url`, and `year`. Return
-    `{"data": ..., "docs": ...}`.
+9. Find the documentation workbook: among all listed files, not only the
+   resource's, keep `.xlsx`/`.xls` names matching `documentation_pattern`,
+   or `^documenta` (case-insensitive) when the pattern is null.
+10. Check every needed reader before the first download: the data reader
+    and, with `docs=True` and a workbook found, the Excel reader. A missing
+    extra raises before any network call.
+11. Download and read the file (from Dataverse or the release) and attach
+    the DOI (`df.attrs["doi"]`), plus `release` for a release resource.
+12. With `docs=True` and a workbook, read the sheet named `Dic. <stem>`,
+    where `<stem>` is the target file name without extension, `.gz`, and
+    anything up to the last `__`. Fall back to the first sheet when no sheet
+    has that name. Without a workbook, a release resource returns
+    `docs=None` with a message, and a Dataverse resource returns metadata as
+    a dict with `title`, `description`, `authors`, `doi`, `url`, and `year`.
+    Return `{"data": ..., "docs": ...}`.
 
 `get_dataverse(x, filename=None, file_pattern=None, year=None, files=False)`:
 
@@ -218,6 +256,9 @@ must download the original upload, because Dataverse ingests `.tab` files.
   plus the `year` substring when given. None left raises.
 - Build `https://<server>/api/access/datafile/<id>?gbrecs=true` per file.
   `gbrecs=true` keeps queries out of Dataverse download counts.
+- For a release resource, filter `release.files` the same way and use the
+  release download URLs. GitHub redirects each one to a signed link that
+  DuckDB can range-read. Attach the `release` label as well as the DOI.
 - Read with `read_parquet([...], union_by_name = true)` on one cached DuckDB
   connection that loads `httpfs`, installing it on first failure.
 - Return a `duckdb.DuckDBPyRelation`.
@@ -385,7 +426,8 @@ unchanged.
   the JSON and compare. Regenerate whenever R behavior changes.
 - **Recorded HTTP responses.** Save file listings and metadata for a few
   deposits (`pemob_anual`, `qualidade_ar_mare`, `itbi_sp`, one secure-room
-  catalog entry) and patch the single HTTP function in tests. No network in
+  catalog entry) and one release resource (`mortalidade_sp`, a data file and
+  the documentation workbook), and patch the single HTTP function in tests. No network in
   the default suite.
 - **Live tests.** Mark with `@pytest.mark.live` and run only when
   `INSPERCIDADOS_LIVE=true`. Port the per-alias sweep in
@@ -417,6 +459,10 @@ unchanged.
 - **Heavy spatial install.** geopandas on Windows can fail without wheels;
   keep it an extra.
 - **Name availability.** The PyPI name may be taken; decide before M6.
+- **Moving release copies.** A release asset can be removed or renamed when
+  the deposit catches up. The registry then drops the `release` field, so the
+  client needs no change, but a stale bundled registry can point at a missing
+  asset. The error message covers this case.
 
 ## Acceptance criteria
 
@@ -433,10 +479,12 @@ The port is done when all of the following hold.
 5. The live sweep downloads every active alias's default resource with the
    R column names and row counts.
 6. `query_dataset()` works for every parquet resource and uses
-   `gbrecs=true`.
-7. Citations match R byte for byte in all three formats.
-8. The default test suite runs offline; `pip install inspercidados` with no
+   `gbrecs=true` on Dataverse URLs.
+7. Release resources download and query without calling Dataverse, carry the
+   `release` attribute, and `docs=True` reads the `Dic. <stem>` sheet.
+8. Citations match R byte for byte in all three formats.
+9. The default test suite runs offline; `pip install inspercidados` with no
    extras imports and lists datasets.
-9. A remote registry with a newer `schema_version` falls back to the bundled
-   copy, and `INSPERCIDADOS_REGISTRY=bundled` skips the network.
-10. `R CMD check` and pkgdown output are unchanged by the `python/` folder.
+10. A remote registry with a newer `schema_version` falls back to the bundled
+    copy, and `INSPERCIDADOS_REGISTRY=bundled` skips the network.
+11. `R CMD check` and pkgdown output are unchanged by the `python/` folder.
