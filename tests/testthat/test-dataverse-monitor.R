@@ -245,3 +245,23 @@ test_that("check_server() records the code that explains the status", {
     list(code = 503L, status = "offline")
   )
 })
+
+test_that("install_monitor() creates the LaunchAgents directory", {
+  home <- withr::local_tempdir()
+  plist <- file.path(home, "Library", "LaunchAgents", "monitor.plist")
+  installer <- new.env()
+  sys.source(monitor_script, envir = installer)
+  installer$monitor_dir <- file.path(home, "monitor")
+  installer$plist_path <- function() plist
+  installer$unload_monitor <- function() "gui/123"
+  installer$system2 <- function(command, args) {
+    expect_identical(command, "launchctl")
+    expect_identical(args, c("bootstrap", "gui/123", plist))
+    expect_true(file.exists(plist))
+    return(0L)
+  }
+
+  expect_false(dir.exists(dirname(plist)))
+  expect_no_error(installer$install_monitor(monitor_script))
+  expect_true(file.exists(plist))
+})

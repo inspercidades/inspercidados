@@ -393,10 +393,16 @@ install_monitor <- function(script) {
     paste0("<key>StandardErrorPath</key><string>", log, "</string>"),
     "</dict></plist>"
   )
+  plist <- plist_path()
+  launch_agents <- dirname(plist)
+  dir.create(launch_agents, recursive = TRUE, showWarnings = FALSE)
+  if (!dir.exists(launch_agents)) {
+    cli::cli_abort("Could not create {.path {launch_agents}}.")
+  }
   target <- unload_monitor()
-  writeLines(xml, plist_path())
-  if (system2("launchctl", c("bootstrap", target, plist_path())) != 0) {
-    cli::cli_abort("launchctl could not load {.path {plist_path()}}.")
+  writeLines(xml, plist)
+  if (system2("launchctl", c("bootstrap", target, plist)) != 0) {
+    cli::cli_abort("launchctl could not load {.path {plist}}.")
   }
   cli::cli_alert_success(
     "Scheduled daily at 10:00. Data: {.path {monitor_dir}}"
