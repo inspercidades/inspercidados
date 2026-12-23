@@ -37,6 +37,7 @@ data-raw/resources.csv      <- alias -> resource, file pattern, title, default, 
 data-raw/projects.csv       <- project -> repo URL, visibility
 data-raw/retired.csv        <- aliases that no longer resolve
 data-raw/TODO.md            <- deposit and catalog backlog awaiting others
+data-raw/dataverse_monitor.R <- daily Dataverse check on a Mac (launchd): status, downloads, report
 data-raw/_template/         <- skeleton pipeline (download -> clean -> validate -> export) for new datasets
 data-raw/simu-pemob/        <- in-progress PEMOB simulation pipeline
 R/list_datasets.R           <- list_datasets()
