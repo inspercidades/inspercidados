@@ -1,16 +1,19 @@
 # Daily check of Insper Dataverse, run from this Mac by launchd.
 #
 # GitHub runners cannot do this: the load balancer answers them with 403 even
-# when Dataverse is up. Each run records whether the server answers and, when
-# it does, the download counts. The history shows how much of a shortfall in
-# downloads coincides with an outage.
+# when Dataverse is up. The report puts downtime next to the downloads of each
+# month, because an outage explains part of a shortfall.
 #
 #   Rscript data-raw/dataverse_monitor.R install    # copy, schedule daily 10:00
 #   Rscript data-raw/dataverse_monitor.R uninstall  # unschedule, keep the data
 #   Rscript data-raw/dataverse_monitor.R run        # check once now
 #   Rscript data-raw/dataverse_monitor.R report     # downtime and downloads
 #
-# Data: ~/.local/share/dataverse-monitor/{status,downloads}.csv
+# Data in ~/.local/share/dataverse-monitor/:
+#   status.csv     one row per check
+#   dataverse.csv  downloads per month and deposit, replaced on each reading
+#   github.csv     total downloads per GitHub release, one row per day
+#   files.csv      which deposit each Dataverse file belongs to
 # After editing this file, run `install` again to update the scheduled copy.
 
 monitor_dir <- path.expand("~/.local/share/dataverse-monitor")
@@ -36,26 +39,35 @@ http_get <- function(url, timeout = 20) {
   )
 }
 
-# "blocked" means the load balancer refused this client, which says nothing
-# about the server. "unknown" means this Mac had no internet.
-classify_status <- function(code, internet) {
-  if (is.na(code)) {
-    return(if (internet) "offline" else "unknown")
-  }
-  if (code == 200) {
+# Status of one check from the HTTP codes of its attempts. Only a server error
+# is an outage. "blocked" means the load balancer refused this client.
+# "unreachable" means no answer, which can also be a network problem between
+# this Mac and Insper. "unknown" means this Mac had no internet or the answer
+# was unexpected.
+classify_status <- function(codes, internet) {
+  answers <- codes[!is.na(codes)]
+  if (any(answers == 200)) {
     return("online")
   }
-  if (code %in% c(401, 403, 429)) {
+  if (any(answers >= 500)) {
+    return("offline")
+  }
+  if (any(answers %in% c(401, 403, 429))) {
     return("blocked")
   }
-  return("offline")
+  if (length(answers) == 0 && internet) {
+    return("unreachable")
+  }
+  return("unknown")
 }
 
 # Tries again before reporting a problem, so a brief glitch or a Mac that has
 # just woken up is not recorded as an outage.
 check_server <- function(attempts = 3, wait = 30) {
+  codes <- integer()
   for (attempt in seq_len(attempts)) {
     code <- http_get(paste0(monitor_server, "/api/info/version"))$code
+    codes <- c(codes, as.integer(code))
     if (identical(as.integer(code), 200L)) {
       break
     }
@@ -63,8 +75,13 @@ check_server <- function(attempts = 3, wait = 30) {
       Sys.sleep(wait)
     }
   }
-  internet <- !is.na(code) || !is.na(http_get("https://api.github.com")$code)
-  return(list(code = code, status = classify_status(code, internet)))
+  answers <- codes[!is.na(codes)]
+  internet <- length(answers) > 0 ||
+    !is.na(http_get("https://api.github.com")$code)
+  return(list(
+    code = if (length(answers) > 0) utils::tail(answers, 1) else NA,
+    status = classify_status(codes, internet)
+  ))
 }
 
 # Download counts -------------------------------------------------------------
@@ -78,38 +95,76 @@ active_dois <- function() {
   return(unique(vapply(active, function(x) x$doi, character(1))))
 }
 
-# Cumulative downloads per dataset. A file's own DOI starts with the DOI of its
-# dataset, which also finds files removed from the latest version. Files
-# without a DOI are matched by id. Dataverse may cache these metrics for days.
-dataverse_downloads <- function(dois, server = monitor_server) {
-  res <- http_get(paste0(server, "/api/info/metrics/filedownloads"), 60)
+# Dataverse's own monthly history: cumulative downloads per file, including
+# files removed since. A month without a row had no downloads. Dataverse may
+# cache the current month for days.
+read_metrics <- function(server = monitor_server) {
+  res <- http_get(paste0(server, "/api/info/metrics/filedownloads/monthly"), 60)
   if (!identical(as.integer(res$code), 200L)) {
     stop("Dataverse metrics returned HTTP ", res$code)
   }
-  counts <- utils::read.csv(text = res$body)
-  rows <- lapply(dois, function(doi) {
-    url <- paste0(
-      server,
-      "/api/datasets/:persistentId/versions/:latest-published/files",
-      "?persistentId=doi:",
-      doi
-    )
-    files <- http_get(url, 60)
-    if (!identical(as.integer(files$code), 200L)) {
-      return(NULL)
-    }
-    data <- jsonlite::fromJSON(files$body, simplifyVector = FALSE)$data
-    ids <- vapply(data, function(x) x$dataFile$id, numeric(1))
-    own <- counts$id %in%
-      ids |
-      startsWith(as.character(counts$pid), paste0("doi:", doi, "/"))
-    downloads <- sum(counts$count[own])
-    return(data.frame(source = "dataverse", id = doi, downloads = downloads))
-  })
-  return(do.call(rbind, rows))
+  metrics <- tryCatch(utils::read.csv(text = res$body), error = identity)
+  valid <- is.data.frame(metrics) &&
+    all(c("date", "id", "count") %in% names(metrics)) &&
+    nrow(metrics) > 0 &&
+    is.numeric(metrics$id) &&
+    is.numeric(metrics$count)
+  if (!valid) {
+    stop("Dataverse did not return the metrics table")
+  }
+  return(metrics)
 }
 
-# Cumulative downloads of the data files in each GitHub release.
+# File ids of every published version of each deposit, added to the ones
+# already known. A deposit that was withdrawn keeps its known files.
+file_owners <- function(dois, known = NULL, server = monitor_server) {
+  missing <- character()
+  for (doi in dois) {
+    url <- paste0(
+      server,
+      "/api/datasets/:persistentId/versions?persistentId=doi:",
+      doi
+    )
+    res <- http_get(url, 60)
+    versions <- tryCatch(
+      jsonlite::fromJSON(res$body, simplifyVector = FALSE)$data,
+      error = function(e) NULL
+    )
+    if (!identical(as.integer(res$code), 200L) || length(versions) == 0) {
+      missing <- c(missing, doi)
+      next
+    }
+    ids <- unlist(lapply(versions, function(version) {
+      lapply(version$files, function(file) file$dataFile$id)
+    }))
+    if (length(ids) > 0) {
+      known <- rbind(known, data.frame(id = unique(ids), doi = doi))
+    }
+  }
+  if (length(missing) > 0) {
+    cli::cli_inform("No file list for {.val {missing}}.")
+  }
+  known <- known[!duplicated(known$id), ]
+  known <- known[order(known$id), ]
+  rownames(known) <- NULL
+  return(known)
+}
+
+# Downloads per month and deposit from the cumulative counts per file.
+monthly_gains <- function(metrics, owners) {
+  metrics$doi <- owners$doi[match(metrics$id, owners$id)]
+  metrics <- metrics[!is.na(metrics$doi), ]
+  metrics <- metrics[order(metrics$id, metrics$date), ]
+  metrics$downloads <- stats::ave(
+    as.numeric(metrics$count),
+    metrics$id,
+    FUN = function(x) diff(c(0, x))
+  )
+  metrics$month <- metrics$date
+  return(stats::aggregate(downloads ~ month + doi, metrics, sum))
+}
+
+# Total downloads of the data files in each GitHub release.
 github_downloads <- function(repo = backup_repo) {
   res <- http_get(paste0("https://api.github.com/repos/", repo, "/releases"))
   if (!identical(as.integer(res$code), 200L)) {
@@ -117,13 +172,10 @@ github_downloads <- function(repo = backup_repo) {
   }
   releases <- jsonlite::fromJSON(res$body, simplifyVector = FALSE)
   rows <- lapply(releases, function(release) {
-    assets <- Filter(function(x) x$name != "manifest.csv", release$assets)
-    downloads <- sum(vapply(assets, function(x) x$download_count, numeric(1)))
-    return(data.frame(
-      source = "github",
-      id = release$tag_name,
-      downloads = downloads
-    ))
+    names <- vapply(release$assets, function(x) x$name, character(1))
+    counts <- vapply(release$assets, function(x) x$download_count, numeric(1))
+    is_data <- !grepl("^(manifest|readme|documenta|dict_)", tolower(names))
+    return(data.frame(tag = release$tag_name, downloads = sum(counts[is_data])))
   })
   return(do.call(rbind, rows))
 }
@@ -143,16 +195,17 @@ append_csv <- function(rows, path) {
   )
 }
 
-read_status <- function(path) {
+read_log <- function(path) {
   if (!file.exists(path)) {
     return(NULL)
   }
-  return(utils::read.csv(path, colClasses = c(time = "character")))
+  return(utils::read.csv(path))
 }
+
+conclusive <- c("online", "offline", "unreachable")
 
 # Alerts only when a conclusive status differs from the last conclusive one.
 status_changed <- function(status, history) {
-  conclusive <- c("online", "offline")
   last <- utils::tail(history$status[history$status %in% conclusive], 1)
   return(status %in% conclusive && length(last) == 1 && status != last)
 }
@@ -168,7 +221,7 @@ notify <- function(text) {
 run_monitor <- function(dir = monitor_dir) {
   dir.create(dir, recursive = TRUE, showWarnings = FALSE)
   status_path <- file.path(dir, "status.csv")
-  history <- read_status(status_path)
+  history <- read_log(status_path)
   check <- check_server()
   append_csv(
     data.frame(
@@ -184,75 +237,85 @@ run_monitor <- function(dir = monitor_dir) {
   }
   cli::cli_inform("{Sys.time()}: {check$status} (HTTP {check$code})")
 
-  save_counts <- function(read) {
-    tryCatch(
-      {
-        rows <- read()
-        if (!is.null(rows)) {
-          rows <- cbind(date = format(Sys.Date()), rows)
-          append_csv(rows, file.path(dir, "downloads.csv"))
-        }
-      },
-      error = function(e) cli::cli_warn("No counts: {conditionMessage(e)}")
-    )
+  # A failed reading is logged and leaves the earlier data in place.
+  attempt <- function(expr) {
+    tryCatch(expr, error = function(e) {
+      cli::cli_inform("No counts: {conditionMessage(e)}")
+    })
   }
-  save_counts(github_downloads)
+  attempt({
+    rows <- cbind(date = format(Sys.Date()), github_downloads())
+    append_csv(rows, file.path(dir, "github.csv"))
+  })
   if (check$status == "online") {
-    save_counts(function() dataverse_downloads(active_dois()))
+    attempt(save_dataverse(dir))
   }
   return(invisible(check$status))
 }
 
+save_dataverse <- function(dir) {
+  metrics <- read_metrics()
+  owners_path <- file.path(dir, "files.csv")
+  owners <- file_owners(active_dois(), read_log(owners_path))
+  gains <- monthly_gains(metrics, owners)
+  utils::write.csv(owners, owners_path, row.names = FALSE)
+  utils::write.csv(gains, file.path(dir, "dataverse.csv"), row.names = FALSE)
+}
+
 # Report ----------------------------------------------------------------------
 
-# One row per month. A day counts as offline when no check that day found the
-# server online. Days with no conclusive check are left out.
+# One row per month. A day takes the best status of its checks: online, then
+# offline, then unreachable. Days with no conclusive check are left out.
 summarise_status <- function(history) {
-  history <- history[history$status %in% c("online", "offline"), ]
-  online <- tapply(
-    history$status == "online",
-    substr(history$time, 1, 10),
-    any
-  )
-  month <- substr(names(online), 1, 7)
+  history <- history[history$status %in% conclusive, ]
+  day <- substr(history$time, 1, 10)
+  best <- tapply(match(history$status, conclusive), day, min)
+  month <- substr(names(best), 1, 7)
+  count <- function(status) {
+    as.vector(tapply(conclusive[best] %in% status, month, sum))
+  }
   return(data.frame(
     month = sort(unique(month)),
-    days_checked = as.vector(tapply(online, month, length)),
-    days_offline = as.vector(tapply(!online, month, sum))
+    days_checked = count(conclusive),
+    days_offline = count("offline"),
+    days_unreachable = count("unreachable")
   ))
 }
 
-# Downloads gained in each month, from the cumulative counts. Each id starts
-# at its first record, so earlier downloads are not credited to any month.
-summarise_downloads <- function(downloads) {
-  # A second run on the same day replaces the first.
-  key <- paste(downloads$source, downloads$id, downloads$date)
-  downloads <- downloads[!duplicated(key, fromLast = TRUE), ]
-  downloads <- downloads[order(downloads$date), ]
-  group <- paste(downloads$source, downloads$id)
-  downloads$gain <- stats::ave(
-    as.numeric(downloads$downloads),
-    group,
-    FUN = function(x) c(0, diff(x))
-  )
-  downloads$month <- substr(downloads$date, 1, 7)
-  return(stats::aggregate(gain ~ month + source, downloads, sum))
+# Downtime, Dataverse downloads gained in the month, and the GitHub total at
+# the last check of the month. A month without data stays empty.
+monthly_report <- function(history, dataverse, github) {
+  out <- summarise_status(history)
+  gains <- data.frame(month = character(), dataverse_downloads = numeric())
+  if (!is.null(dataverse) && nrow(dataverse) > 0) {
+    gains <- stats::aggregate(downloads ~ month, dataverse, sum)
+    names(gains)[2] <- "dataverse_downloads"
+  }
+  totals <- data.frame(month = character(), github_total = numeric())
+  if (!is.null(github) && nrow(github) > 0) {
+    github$month <- substr(github$date, 1, 7)
+    last <- stats::ave(github$date, github$month, FUN = max)
+    github <- github[github$date == last, ]
+    github <- github[!duplicated(github[c("date", "tag")], fromLast = TRUE), ]
+    totals <- stats::aggregate(downloads ~ month, github, sum)
+    names(totals)[2] <- "github_total"
+  }
+  out <- merge(out, gains, by = "month", all = TRUE)
+  return(merge(out, totals, by = "month", all = TRUE))
 }
 
 report_monitor <- function(dir = monitor_dir) {
-  history <- read_status(file.path(dir, "status.csv"))
+  history <- read_log(file.path(dir, "status.csv"))
   if (is.null(history)) {
     cli::cli_abort("No checks recorded in {.path {dir}} yet.")
   }
-  cli::cli_h2("Days offline")
-  print(summarise_status(history), row.names = FALSE)
-  downloads_path <- file.path(dir, "downloads.csv")
-  if (file.exists(downloads_path)) {
-    cli::cli_h2("Downloads gained")
-    gains <- summarise_downloads(utils::read.csv(downloads_path))
-    print(gains, row.names = FALSE)
-  }
-  return(invisible(NULL))
+  out <- monthly_report(
+    history,
+    read_log(file.path(dir, "dataverse.csv")),
+    read_log(file.path(dir, "github.csv"))
+  )
+  print(out, row.names = FALSE)
+  return(invisible(out))
 }
 
 # Schedule --------------------------------------------------------------------
@@ -263,14 +326,19 @@ plist_path <- function() {
   ))
 }
 
+# Unloads the job if it is loaded and returns the launchd domain.
 unload_monitor <- function() {
   target <- paste0("gui/", system2("id", "-u", stdout = TRUE))
-  suppressWarnings(system2(
-    "launchctl",
-    c("bootout", file.path(target, monitor_label)),
-    stdout = FALSE,
-    stderr = FALSE
-  ))
+  service <- file.path(target, monitor_label)
+  launchctl <- function(command) {
+    system2("launchctl", c(command, service), stdout = FALSE, stderr = FALSE)
+  }
+  if (launchctl("print") == 0) {
+    launchctl("bootout")
+    if (launchctl("print") == 0) {
+      cli::cli_abort("launchctl could not unload {.val {monitor_label}}.")
+    }
+  }
   return(target)
 }
 
@@ -278,7 +346,9 @@ unload_monitor <- function() {
 install_monitor <- function(script) {
   dir.create(monitor_dir, recursive = TRUE, showWarnings = FALSE)
   copy <- file.path(monitor_dir, "monitor.R")
-  file.copy(script, copy, overwrite = TRUE)
+  if (!file.copy(script, copy, overwrite = TRUE)) {
+    cli::cli_abort("Could not copy the script to {.path {copy}}.")
+  }
   log <- file.path(monitor_dir, "monitor.log")
   xml <- c(
     '<?xml version="1.0" encoding="UTF-8"?>',
