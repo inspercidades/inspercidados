@@ -21,6 +21,21 @@ insper_server <- function() {
   "dataverse.datascience.insper.edu.br"
 }
 
+# TRUE when the Dataverse API answers. dataverse imports httr, which imports
+# curl, so curl is present wherever the package runs.
+server_online <- function(timeout = 5) {
+  if (!requireNamespace("curl", quietly = TRUE)) {
+    return(FALSE)
+  }
+  url <- paste0("https://", insper_server(), "/api/info/version")
+  handle <- curl::new_handle(timeout = timeout, connecttimeout = timeout)
+  res <- tryCatch(
+    curl::curl_fetch_memory(url, handle = handle),
+    error = function(e) NULL
+  )
+  return(!is.null(res) && res$status_code == 200)
+}
+
 # Registry -------------------------------------------------------------------
 
 # The registry is read from GitHub so datasets added after a release reach
@@ -634,6 +649,51 @@ release_label <- function(release) {
   return(paste0(release[["repo"]], "@", release[["tag"]]))
 }
 
+# Backup copies ---------------------------------------------------------------
+
+# Calls `read(release)` with the resource's own source. When a request to
+# Dataverse fails and the server is offline, calls it again with the backup
+# release. A 404 always passes through, so a withdrawn deposit is never served
+# from its backup.
+with_backup <- function(read, definition, doi) {
+  release <- definition[["release"]]
+  backup <- definition[["backup"]]
+  error <- NULL
+  out <- tryCatch(read(release), error = function(e) error <<- e)
+  if (is.null(error)) {
+    return(out)
+  }
+  if (!is.null(release) || !is_request_error(error) || server_online()) {
+    rlang::cnd_signal(error)
+  }
+  if (is.null(backup)) {
+    cli::cli_abort(
+      c(
+        "Insper Dataverse is not responding.",
+        "i" = "{.val {doi}} has no backup copy. Try again later."
+      ),
+      parent = error,
+      call = NULL
+    )
+  }
+  cli::cli_inform(c(
+    "!" = "Insper Dataverse is not responding. Using the backup copy."
+  ))
+  return(read(backup))
+}
+
+# The dataverse package raises plain errors, while validation and missing
+# packages raise rlang errors. DuckDB raises rlang errors too, so
+# open_parquet() marks its failed reads with a class.
+is_request_error <- function(error) {
+  if (grepl("HTTP 404", conditionMessage(error), fixed = TRUE)) {
+    return(FALSE)
+  }
+  return(
+    inherits(error, "inspercidados_request") || !inherits(error, "rlang_error")
+  )
+}
+
 # Documentation workbooks hold one "Dic. <table>" sheet per data file, named
 # after the file stem (the part after "__" for release assets). Without a
 # matching sheet, the first sheet is read.
@@ -660,8 +720,8 @@ read_release_file <- function(filename, release, reader) {
           "{.val {release$tag}}."
         ),
         "i" = paste0(
-          "The temporary release copy may have been removed; ",
-          "please report this."
+          "If your internet connection works, the copy may have been ",
+          "removed; please report this."
         )
       ),
       parent = parent,
@@ -669,6 +729,9 @@ read_release_file <- function(filename, release, reader) {
       .envir = parent.frame()
     )
   }
+  # R stops downloads after 60 seconds by default, too short for large files.
+  old <- options(timeout = max(getOption("timeout"), 600))
+  on.exit(options(old), add = TRUE)
   # libcurl follows GitHub's redirect to the asset; other methods can save
   # an empty file.
   status <- tryCatch(

@@ -58,6 +58,11 @@ release without any change in how they are requested, says so in a
 message, and sets a \code{"release"} attribute on the result. The \code{"doi"}
 attribute and \code{\link[=cite_dataset]{cite_dataset()}} still point to the Dataverse deposit.
 
+Some datasets also have a backup copy in a GitHub release. When Insper
+Dataverse is offline, \code{get_dataset()} reads the backup, says so in a
+message, and sets the same \code{"release"} attribute. A backup may offer fewer
+formats and usually has no documentation workbook.
+
 When \code{format} is omitted, spatial resources prefer GeoPackage and GeoJSON;
 other resources prefer RDS, Parquet, delimited text, and Excel. Formats that
 need an uninstalled suggested package are skipped.

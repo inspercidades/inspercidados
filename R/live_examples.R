@@ -18,14 +18,5 @@
 live_examples <- function(timeout = 5) {
   not_cran <- identical(Sys.getenv("NOT_CRAN"), "true") ||
     identical(Sys.getenv("IN_PKGDOWN"), "true")
-  if (!not_cran || !requireNamespace("curl", quietly = TRUE)) {
-    return(FALSE)
-  }
-  url <- paste0("https://", insper_server(), "/api/info/version")
-  handle <- curl::new_handle(timeout = timeout, connecttimeout = timeout)
-  res <- tryCatch(
-    curl::curl_fetch_memory(url, handle = handle),
-    error = function(e) NULL
-  )
-  return(!is.null(res) && res$status_code == 200)
+  return(not_cran && server_online(timeout))
 }

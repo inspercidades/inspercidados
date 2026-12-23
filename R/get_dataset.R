@@ -14,6 +14,11 @@
 #' message, and sets a `"release"` attribute on the result. The `"doi"`
 #' attribute and [cite_dataset()] still point to the Dataverse deposit.
 #'
+#' Some datasets also have a backup copy in a GitHub release. When Insper
+#' Dataverse is offline, `get_dataset()` reads the backup, says so in a
+#' message, and sets the same `"release"` attribute. A backup may offer fewer
+#' formats and usually has no documentation workbook.
+#'
 #' When `format` is omitted, spatial resources prefer GeoPackage and GeoJSON;
 #' other resources prefer RDS, Parquet, delimited text, and Excel. Formats that
 #' need an uninstalled suggested package are skipped.
@@ -79,8 +84,6 @@ get_dataset <- function(
     ))
   }
   doi <- resolve_dataset(dataset)
-  doi_url <- doi_to_url(doi)
-  server <- insper_server()
   resources <- entry[["resources"]]
   resource <- resolve_resource_name(entry, dataset, resource)
   definition <- resources[[resource]]
@@ -100,7 +103,44 @@ get_dataset <- function(
     ))
   }
 
-  release <- definition[["release"]]
+  if (
+    !is.null(format) &&
+      (!is.character(format) || length(format) != 1 || is.na(format))
+  ) {
+    cli::cli_abort("{.arg format} must be a single string or {.code NULL}.")
+  }
+
+  call <- rlang::current_env()
+  read <- function(release) {
+    return(read_resource(
+      definition,
+      resource = resource,
+      doi = doi,
+      release = release,
+      year = year,
+      format = format,
+      docs = docs,
+      call = call
+    ))
+  }
+  return(with_backup(read, definition, doi))
+}
+
+# Reads one resource from Dataverse, or from a GitHub release when `release`
+# is not NULL.
+read_resource <- function(
+  definition,
+  resource,
+  doi,
+  release,
+  year,
+  format,
+  docs,
+  call
+) {
+  doi_url <- doi_to_url(doi)
+  server <- insper_server()
+  spatial <- isTRUE(definition[["is_spatial"]])
   if (is.null(release)) {
     cli::cli_inform(c("i" = "Fetching file list for {.val {doi}}"))
     files <- dataverse::dataset_files(doi_url, server = server)
@@ -113,28 +153,35 @@ get_dataset <- function(
   own_pattern <- definition[["file_pattern"]]
   keep <- grepl(own_pattern, file_names, perl = TRUE)
   if (!any(keep)) {
-    cli::cli_abort(c(
-      "No files in {.val {doi}} matched resource {.val {resource}}.",
-      "i" = "The deposit may have been restructured; please report this.",
-      "i" = "Files present: {.val {file_names}}"
-    ))
+    cli::cli_abort(
+      c(
+        "No files in {.val {doi}} matched resource {.val {resource}}.",
+        "i" = "The deposit may have been restructured; please report this.",
+        "i" = "Files present: {.val {file_names}}"
+      ),
+      call = call
+    )
   }
   file_names <- file_names[keep]
 
   resource_formats <- unlist(definition[["formats"]], use.names = FALSE)
+  if (!is.null(release)) {
+    # A backup copy may lack some of the deposited formats.
+    resource_formats <- intersect(resource_formats, effective_ext(file_names))
+  }
   if (!is.null(format)) {
-    if (!is.character(format) || length(format) != 1 || is.na(format)) {
-      cli::cli_abort("{.arg format} must be a single string or {.code NULL}.")
-    }
     format <- tolower(format)
     if (!format %in% resource_formats) {
-      cli::cli_abort(c(
-        paste0(
-          "Format {.val {format}} is not available for resource ",
-          "{.val {resource}}."
+      cli::cli_abort(
+        c(
+          paste0(
+            "Format {.val {format}} is not available for resource ",
+            "{.val {resource}}."
+          ),
+          "i" = "Available formats: {.val {resource_formats}}"
         ),
-        "i" = "Available formats: {.val {resource_formats}}"
-      ))
+        call = call
+      )
     }
   }
   file_names <- filter_dv_format(file_names, format)
@@ -168,8 +215,8 @@ get_dataset <- function(
   } else {
     cli::cli_inform(c(
       "i" = paste0(
-        "Downloading {.val {target}} from a temporary GitHub release copy ",
-        "({.val {release$tag}}) while the Dataverse deposit is updated."
+        "Downloading {.val {target}} from GitHub release ",
+        "{.val {release$tag}}."
       )
     ))
     data <- read_release_file(target, release, path_reader(target, ftype))

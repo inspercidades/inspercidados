@@ -12,7 +12,8 @@
 #' `NULL`, all years are combined into one table.
 #'
 #' Resources temporarily served from a GitHub release (see [get_dataset()])
-#' are read from the release instead of Dataverse.
+#' are read from the release instead of Dataverse. Datasets with a backup copy
+#' are read from the backup when Dataverse is offline.
 #'
 #' DuckDB loads `httpfs` from its shared extension cache or installs it on the
 #' first call. The cache is stored under `~/.duckdb`.
@@ -67,24 +68,35 @@ query_dataset <- function(dataset, ..., resource = NULL, year = NULL) {
     ))
   }
 
-  release <- definition[["release"]]
+  read <- function(release) {
+    return(open_parquet(definition, doi = doi, release = release, year = year))
+  }
+  return(with_backup(read, definition, doi))
+}
+
+# Opens the parquet files of one resource from Dataverse, or from a GitHub
+# release when `release` is not NULL.
+open_parquet <- function(definition, doi, release, year) {
   if (is.null(release)) {
     cli::cli_inform(c("i" = "Fetching file list for {.val {doi}}"))
     files <- dataverse::dataset_files(doi_to_url(doi), server = insper_server())
     urls <- parquet_file_urls(files, definition[["file_pattern"]], year = year)
   } else {
     cli::cli_inform(c(
-      "i" = paste0(
-        "Reading from a temporary GitHub release copy ",
-        "({.val {release$tag}})."
-      )
+      "i" = "Reading from GitHub release {.val {release$tag}}."
     ))
     urls <- release_parquet_urls(release, definition[["file_pattern"]], year)
   }
 
   con <- duckdb_connection()
   query <- read_parquet_sql(urls)
-  data <- dplyr::tbl(con, dplyr::sql(query))
+  data <- tryCatch(
+    dplyr::tbl(con, dplyr::sql(query)),
+    error = function(e) {
+      class(e) <- c("inspercidados_request", class(e))
+      rlang::cnd_signal(e)
+    }
+  )
   attr(data, "doi") <- doi
   if (!is.null(release)) {
     attr(data, "release") <- release_label(release)

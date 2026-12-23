@@ -157,7 +157,7 @@ test_that("query_dataset() reads ITBI lazily", {
   expect_true("data_de_transacao" %in% colnames(itbi))
 })
 
-test_that("every release-bridge file is still published", {
+test_that("every release and backup file is still published", {
   skip_on_cran()
   skip_if(
     !isTRUE(as.logical(Sys.getenv("INSPERCIDADOS_RUN_LIVE", "false"))),
@@ -167,11 +167,8 @@ test_that("every release-bridge file is still published", {
   reg <- active_registry()
   urls <- unlist(lapply(reg, function(entry) {
     lapply(entry[["resources"]], function(definition) {
-      release <- definition[["release"]]
-      if (is.null(release)) {
-        return(NULL)
-      }
-      release_url(release, unlist(release[["files"]]))
+      copies <- Filter(Negate(is.null), definition[c("release", "backup")])
+      lapply(copies, function(x) release_url(x, unlist(x[["files"]])))
     })
   }))
 

@@ -2,6 +2,7 @@
 # The catalog is validated before Dataverse is queried or files are written.
 # Validate: Rscript data-raw/build_registry.R --validate-only
 # Build:    Rscript data-raw/build_registry.R
+# Backups:  Rscript data-raw/build_registry.R --backups-only
 
 library(cli)
 library(googlesheets4)
@@ -637,6 +638,53 @@ build_dataset_registry <- function(catalog, aliases, resources, retired) {
   return(registry)
 }
 
+# Sets the `backup` release of every resource from the backup_tag column in
+# resources.csv, and removes the backups whose tag was cleared. The package
+# reads it only while Dataverse is offline, so it never changes the resource's
+# formats.
+add_backups <- function(registry, resources) {
+  for (alias in names(registry)) {
+    for (resource in names(registry[[alias]]$resources)) {
+      registry[[alias]]$resources[[resource]]$backup <- NULL
+    }
+  }
+  rows <- which(!is.na(resources$backup_tag))
+  assets <- list()
+  for (row in rows) {
+    alias <- resources$alias[row]
+    resource <- resources$resource[row]
+    tag <- resources$backup_tag[row]
+    if (is.null(registry[[alias]]$resources[[resource]])) {
+      cli::cli_abort("{.val {alias}}/{.val {resource}} is not in the registry.")
+    }
+    if (is.null(assets[[tag]])) {
+      assets[[tag]] <- release_assets(tag) %||%
+        cli::cli_abort(
+          "Backup release {.val {tag}} was not found in {.val {release_repo}}."
+        )
+    }
+    # The package filters files with the registry's pattern.
+    own <- grep(
+      registry[[alias]]$resources[[resource]]$file_pattern,
+      assets[[tag]],
+      value = TRUE,
+      perl = TRUE
+    )
+    own <- own[file_ext_each(own) %in% data_exts]
+    if (length(own) == 0) {
+      cli::cli_abort(
+        "{.val {alias}}/{.val {resource}} matched no assets in backup release {.val {tag}}."
+      )
+    }
+    registry[[alias]]$resources[[resource]]$backup <- list(
+      repo = release_repo,
+      tag = tag,
+      files = own
+    )
+  }
+  return(registry)
+}
+
 build_project_registry <- function(projects, aliases, registry) {
   result <- list()
   for (index in seq_len(nrow(projects))) {
@@ -659,17 +707,19 @@ build_project_registry <- function(projects, aliases, registry) {
 # older package versions would misread the files.
 registry_schema_version <- 1L
 
+write_registry_file <- function(field, entries, dir = "inst") {
+  out <- list(schema_version = registry_schema_version)
+  out[[field]] <- entries
+  writeLines(
+    jsonlite::toJSON(out, pretty = TRUE, auto_unbox = TRUE, null = "null"),
+    file.path(dir, paste0(field, ".json"))
+  )
+  return(invisible(NULL))
+}
+
 write_registry <- function(registry, projects, dir = "inst") {
-  write_json_file <- function(field, entries) {
-    out <- list(schema_version = registry_schema_version)
-    out[[field]] <- entries
-    writeLines(
-      jsonlite::toJSON(out, pretty = TRUE, auto_unbox = TRUE, null = "null"),
-      file.path(dir, paste0(field, ".json"))
-    )
-  }
-  write_json_file("datasets", registry)
-  write_json_file("projects", projects)
+  write_registry_file("datasets", registry, dir)
+  write_registry_file("projects", projects, dir)
   return(invisible(NULL))
 }
 
@@ -683,6 +733,21 @@ report_registry <- function(registry, projects) {
   cli::cli_alert_success(
     "Wrote {.file inst/projects.json}: {length(projects)} projects."
   )
+  return(invisible(NULL))
+}
+
+# Refreshes only the backups of the existing registry. Works while Dataverse
+# is offline, when a full build would lose the deposits' file lists.
+update_backups <- function(path = "inst/datasets.json") {
+  # Atomic vectors keep each array on one line, as in a full build.
+  registry <- jsonlite::fromJSON(
+    path,
+    simplifyDataFrame = FALSE,
+    simplifyMatrix = FALSE
+  )$datasets
+  registry <- add_backups(registry, read_csv_input("data-raw/resources.csv"))
+  write_registry_file("datasets", registry, dir = dirname(path))
+  cli::cli_alert_success("Updated the backups in {.file {path}}.")
   return(invisible(NULL))
 }
 
@@ -709,6 +774,7 @@ main <- function(validate_only = FALSE) {
 
   cli::cli_h1("Building registries")
   registry <- build_dataset_registry(catalog, aliases, resources, retired)
+  registry <- add_backups(registry, resources)
   project_registry <- build_project_registry(projects, aliases, registry)
   write_registry(registry, project_registry)
   report_registry(registry, project_registry)
@@ -716,5 +782,11 @@ main <- function(validate_only = FALSE) {
 }
 
 if (sys.nframe() == 0) {
-  main(validate_only = "--validate-only" %in% commandArgs(trailingOnly = TRUE))
+  if ("--backups-only" %in% commandArgs(trailingOnly = TRUE)) {
+    update_backups()
+  } else {
+    main(
+      validate_only = "--validate-only" %in% commandArgs(trailingOnly = TRUE)
+    )
+  }
 }
