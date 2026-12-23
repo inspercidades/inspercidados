@@ -12,7 +12,7 @@
 # Data in ~/.local/share/dataverse-monitor/:
 #   status.csv     one row per check
 #   dataverse.csv  downloads per month and deposit, replaced on each reading
-#   github.csv     total downloads per GitHub release, one row per day
+#   github.csv     total downloads per GitHub release, one row per check
 #   files.csv      which deposit each Dataverse file belongs to
 # After editing this file, run `install` again to update the scheduled copy.
 
@@ -75,13 +75,12 @@ check_server <- function(attempts = 3, wait = 30) {
       Sys.sleep(wait)
     }
   }
-  answers <- codes[!is.na(codes)]
-  internet <- length(answers) > 0 ||
+  internet <- any(!is.na(codes)) ||
     !is.na(http_get("https://api.github.com")$code)
-  return(list(
-    code = if (length(answers) > 0) utils::tail(answers, 1) else NA,
-    status = classify_status(codes, internet)
-  ))
+  status <- classify_status(codes, internet)
+  # Keep the code that explains the status, not just the last one.
+  explains <- vapply(codes, classify_status, "", internet = internet) == status
+  return(list(code = codes[explains][1], status = status))
 }
 
 # Download counts -------------------------------------------------------------
@@ -95,29 +94,47 @@ active_dois <- function() {
   return(unique(vapply(active, function(x) x$doi, character(1))))
 }
 
-# Dataverse's own monthly history: cumulative downloads per file, including
-# files removed since. A month without a row had no downloads. Dataverse may
-# cache the current month for days.
+# Dataverse's own monthly history: cumulative downloads per file, repeated in
+# months without downloads and kept for removed files. Dataverse may cache the
+# current month for days.
 read_metrics <- function(server = monitor_server) {
   res <- http_get(paste0(server, "/api/info/metrics/filedownloads/monthly"), 60)
   if (!identical(as.integer(res$code), 200L)) {
     stop("Dataverse metrics returned HTTP ", res$code)
   }
   metrics <- tryCatch(utils::read.csv(text = res$body), error = identity)
-  valid <- is.data.frame(metrics) &&
-    all(c("date", "id", "count") %in% names(metrics)) &&
-    nrow(metrics) > 0 &&
-    is.numeric(metrics$id) &&
-    is.numeric(metrics$count)
-  if (!valid) {
-    stop("Dataverse did not return the metrics table")
+  if (!is_monthly_history(metrics)) {
+    stop("Dataverse returned an invalid or incomplete metrics table")
   }
   return(metrics)
 }
 
-# File ids of every published version of each deposit, added to the ones
-# already known. A deposit that was withdrawn keeps its known files.
-file_owners <- function(dois, known = NULL, server = monitor_server) {
+# A gap, a repeated month, or a falling count would credit downloads to the
+# wrong month.
+is_monthly_history <- function(metrics) {
+  valid <- is.data.frame(metrics) &&
+    all(c("date", "id", "pid", "count") %in% names(metrics)) &&
+    nrow(metrics) > 0 &&
+    is.numeric(metrics$id) &&
+    is.numeric(metrics$count) &&
+    !anyNA(metrics[c("date", "id", "count")]) &&
+    all(grepl("^[0-9]{4}-(0[1-9]|1[0-2])$", metrics$date))
+  if (!valid) {
+    return(FALSE)
+  }
+  metrics <- metrics[order(metrics$id, metrics$date), ]
+  year <- as.integer(substr(metrics$date, 1, 4))
+  month <- year * 12L + as.integer(substr(metrics$date, 6, 7))
+  same_file <- diff(metrics$id) == 0
+  return(
+    all(diff(month)[same_file] == 1) && all(diff(metrics$count)[same_file] >= 0)
+  )
+}
+
+# Which deposit each file belongs to, added to what is already known. Ids come
+# from every public version of a deposit. The file's own DOI, which starts
+# with the DOI of its deposit, covers versions that are no longer public.
+file_owners <- function(dois, known, metrics, server = monitor_server) {
   missing <- character()
   for (doi in dois) {
     url <- paste0(
@@ -126,19 +143,23 @@ file_owners <- function(dois, known = NULL, server = monitor_server) {
       doi
     )
     res <- http_get(url, 60)
-    versions <- tryCatch(
-      jsonlite::fromJSON(res$body, simplifyVector = FALSE)$data,
-      error = function(e) NULL
+    ids <- tryCatch(
+      {
+        stopifnot(res$code == 200)
+        versions <- jsonlite::fromJSON(res$body, simplifyVector = FALSE)$data
+        as.numeric(unlist(lapply(versions, function(version) {
+          lapply(version$files, function(file) file$dataFile$id)
+        })))
+      },
+      error = function(e) numeric()
     )
-    if (!identical(as.integer(res$code), 200L) || length(versions) == 0) {
+    if (length(ids) == 0) {
       missing <- c(missing, doi)
-      next
     }
-    ids <- unlist(lapply(versions, function(version) {
-      lapply(version$files, function(file) file$dataFile$id)
-    }))
+    by_doi <- startsWith(as.character(metrics$pid), paste0("doi:", doi, "/"))
+    ids <- unique(c(ids, metrics$id[which(by_doi)]))
     if (length(ids) > 0) {
-      known <- rbind(known, data.frame(id = unique(ids), doi = doi))
+      known <- rbind(known, data.frame(id = ids, doi = doi))
     }
   }
   if (length(missing) > 0) {
@@ -223,9 +244,10 @@ run_monitor <- function(dir = monitor_dir) {
   status_path <- file.path(dir, "status.csv")
   history <- read_log(status_path)
   check <- check_server()
+  now <- format(Sys.time(), "%Y-%m-%dT%H:%M:%S%z")
   append_csv(
     data.frame(
-      time = format(Sys.time(), "%Y-%m-%dT%H:%M:%S%z"),
+      time = now,
       status = check$status,
       http_code = check$code,
       note = ""
@@ -244,7 +266,7 @@ run_monitor <- function(dir = monitor_dir) {
     })
   }
   attempt({
-    rows <- cbind(date = format(Sys.Date()), github_downloads())
+    rows <- cbind(time = now, github_downloads())
     append_csv(rows, file.path(dir, "github.csv"))
   })
   if (check$status == "online") {
@@ -256,7 +278,7 @@ run_monitor <- function(dir = monitor_dir) {
 save_dataverse <- function(dir) {
   metrics <- read_metrics()
   owners_path <- file.path(dir, "files.csv")
-  owners <- file_owners(active_dois(), read_log(owners_path))
+  owners <- file_owners(active_dois(), read_log(owners_path), metrics)
   gains <- monthly_gains(metrics, owners)
   utils::write.csv(owners, owners_path, row.names = FALSE)
   utils::write.csv(gains, file.path(dir, "dataverse.csv"), row.names = FALSE)
@@ -293,10 +315,9 @@ monthly_report <- function(history, dataverse, github) {
   }
   totals <- data.frame(month = character(), github_total = numeric())
   if (!is.null(github) && nrow(github) > 0) {
-    github$month <- substr(github$date, 1, 7)
-    last <- stats::ave(github$date, github$month, FUN = max)
-    github <- github[github$date == last, ]
-    github <- github[!duplicated(github[c("date", "tag")], fromLast = TRUE), ]
+    github$month <- substr(github$time, 1, 7)
+    last <- stats::ave(github$time, github$month, FUN = max)
+    github <- github[github$time == last, ]
     totals <- stats::aggregate(downloads ~ month, github, sum)
     names(totals)[2] <- "github_total"
   }

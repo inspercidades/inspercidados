@@ -68,13 +68,13 @@ test_that("summarise_status() handles a log without conclusive checks", {
   expect_equal(nrow(monitor$summarise_status(history)), 0)
 })
 
-# Cumulative counts: file 1 has no row for December, which means no downloads.
+# Cumulative counts, repeated in months without downloads.
 monthly_metrics <- function() {
   return(data.frame(
-    date = c("2026-11", "2027-01", "2026-12", "2027-01", "2026-12"),
-    id = c(1, 1, 2, 2, 99),
+    date = c("2026-11", "2026-12", "2027-01", "2026-12", "2027-01", "2027-01"),
+    id = c(1, 1, 1, 2, 2, 99),
     pid = NA,
-    count = c(10, 14, 5, 8, 1000)
+    count = c(10, 10, 14, 5, 8, 1000)
   ))
 }
 
@@ -91,15 +91,58 @@ test_that("monthly_gains() turns cumulative file counts into dataset gains", {
   )
 })
 
-test_that("read_metrics() rejects a response that is not the metrics table", {
+local_metrics_response <- function(metrics, .env = parent.frame()) {
+  body <- if (is.character(metrics)) {
+    metrics
+  } else {
+    paste(
+      utils::capture.output(utils::write.csv(metrics, row.names = FALSE)),
+      collapse = "\n"
+    )
+  }
   local_mocked_bindings(
     curl_fetch_memory = function(url, ...) {
-      list(status_code = 200L, content = charToRaw("<html>login</html>"))
+      list(status_code = 200L, content = charToRaw(body))
     },
-    .package = "curl"
+    .package = "curl",
+    .env = .env
+  )
+}
+
+test_that("read_metrics() accepts a complete table", {
+  local_metrics_response(monthly_metrics())
+
+  expect_equal(nrow(monitor$read_metrics("https://example.org")), 6)
+})
+
+test_that("read_metrics() rejects responses that would misdate downloads", {
+  metrics <- monthly_metrics()
+  decrease <- metrics
+  decrease$count[3] <- 4
+  bad_date <- metrics
+  bad_date$date[1] <- "2026"
+
+  for (bad in list(
+    "<html>login</html>",
+    metrics[-2, ],
+    rbind(metrics, metrics[1, ]),
+    decrease,
+    bad_date
+  )) {
+    local_metrics_response(bad)
+    expect_error(monitor$read_metrics("https://example.org"), "metrics")
+  }
+})
+
+test_that("file_owners() finds unlisted files by their DOI", {
+  local_metrics_response("{}")
+  metrics <- data.frame(id = c(7, 8), pid = c("doi:10.1/A/X", "doi:10.1/AB/X"))
+
+  owners <- suppressMessages(
+    monitor$file_owners("10.1/A", NULL, metrics, "https://example.org")
   )
 
-  expect_error(monitor$read_metrics("https://example.org"), "metrics")
+  expect_equal(owners, data.frame(id = 7, doi = "10.1/A"))
 })
 
 test_that("file_owners() keeps known files when a deposit cannot be listed", {
@@ -108,6 +151,10 @@ test_that("file_owners() keeps known files when a deposit cannot be listed", {
     curl_fetch_memory = function(url, ...) {
       if (grepl("doi:gone$", url)) {
         return(list(status_code = 404L, content = charToRaw("{}")))
+      }
+      if (grepl("doi:odd$", url)) {
+        body <- '{"data":{"message":"not a list of versions"}}'
+        return(list(status_code = 200L, content = charToRaw(body)))
       }
       # File 2 was removed in version 2.
       body <- paste0(
@@ -120,7 +167,12 @@ test_that("file_owners() keeps known files when a deposit cannot be listed", {
   )
 
   owners <- suppressMessages(
-    monitor$file_owners(c("gone", "a"), known, "https://example.org")
+    monitor$file_owners(
+      c("gone", "odd", "a"),
+      known,
+      monthly_metrics(),
+      "https://example.org"
+    )
   )
 
   expect_equal(owners$id, c(1, 2, 3))
@@ -156,9 +208,13 @@ test_that("monthly_report() leaves months without data empty", {
   history <- data.frame(time = "2027-01-01T10:00:00-0300", status = "offline")
   dataverse <- data.frame(month = "2026-12", doi = "a", downloads = 7)
   github <- data.frame(
-    date = c("2027-01-01", "2027-01-02"),
-    tag = "t",
-    downloads = c(2, 5)
+    time = c(
+      "2027-01-02T10:00:00",
+      "2027-01-02T10:00:00",
+      "2027-01-02T11:00:00"
+    ),
+    tag = c("removed", "t", "t"),
+    downloads = c(50, 2, 5)
   )
 
   out <- monitor$monthly_report(history, dataverse, github)
@@ -168,4 +224,24 @@ test_that("monthly_report() leaves months without data empty", {
   expect_equal(out$dataverse_downloads, c(7, NA))
   expect_equal(out$github_total, c(NA, 5))
   expect_no_error(monitor$monthly_report(history, NULL, NULL))
+})
+
+test_that("check_server() records the code that explains the status", {
+  codes <- c(503L, 403L, NA)
+  local_mocked_bindings(
+    curl_fetch_memory = function(url, ...) {
+      code <- codes[[1]]
+      codes <<- codes[-1]
+      if (is.na(code)) {
+        stop("timeout")
+      }
+      return(list(status_code = code, content = raw()))
+    },
+    .package = "curl"
+  )
+
+  expect_equal(
+    monitor$check_server(attempts = 3, wait = 0),
+    list(code = 503L, status = "offline")
+  )
 })
