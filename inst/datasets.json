@@ -144,7 +144,12 @@
           "formats": ["geojson", "gpkg", "parquet"],
           "is_spatial": true,
           "years": [],
-          "default": true
+          "default": true,
+          "backup": {
+            "repo": "inspercidades/data-releases",
+            "tag": "backup-2026-12-23",
+            "files": ["densidade_populacional.geojson", "densidade_populacional.gpkg", "densidade_populacional.parquet"]
+          }
         }
       },
       "formats": ["geojson", "gpkg", "parquet"],
@@ -169,7 +174,12 @@
           "formats": ["geojson", "gpkg", "parquet"],
           "is_spatial": true,
           "years": [],
-          "default": true
+          "default": true,
+          "backup": {
+            "repo": "inspercidades/data-releases",
+            "tag": "backup-2026-12-23",
+            "files": ["iptu_censo.geojson", "iptu_censo.gpkg", "iptu_censo.parquet"]
+          }
         }
       },
       "formats": ["geojson", "gpkg", "parquet"],
@@ -219,7 +229,12 @@
           "formats": ["geojson", "gpkg", "parquet"],
           "is_spatial": true,
           "years": [],
-          "default": true
+          "default": true,
+          "backup": {
+            "repo": "inspercidades/data-releases",
+            "tag": "backup-2026-12-23",
+            "files": "distritos_sp.geojson"
+          }
         },
         "serie_temporal": {
           "title": "Série temporal por distrito e faixa etária (2010–2019)",
@@ -384,7 +399,12 @@
           "formats": ["parquet", "tab", "xlsx"],
           "is_spatial": false,
           "years": [],
-          "default": true
+          "default": true,
+          "backup": {
+            "repo": "inspercidades/data-releases",
+            "tag": "backup-2026-12-23",
+            "files": ["ilhas_de_calor.parquet", "ilhas_de_calor.xlsx"]
+          }
         },
         "pontos": {
           "title": "Pontos das medições de ilhas de calor",
@@ -393,7 +413,12 @@
           "formats": ["geojson", "gpkg", "parquet"],
           "is_spatial": true,
           "years": [],
-          "default": false
+          "default": false,
+          "backup": {
+            "repo": "inspercidades/data-releases",
+            "tag": "backup-2026-12-23",
+            "files": ["ilhas_de_calor_pontos.geojson", "ilhas_de_calor_pontos.gpkg", "ilhas_de_calor_pontos.parquet"]
+          }
         }
       },
       "formats": ["geojson", "gpkg", "parquet", "tab", "xlsx"],
@@ -418,7 +443,12 @@
           "formats": ["parquet", "tab", "xlsx"],
           "is_spatial": false,
           "years": [],
-          "default": true
+          "default": true,
+          "backup": {
+            "repo": "inspercidades/data-releases",
+            "tag": "backup-2026-12-23",
+            "files": ["qualidade_do_ar.parquet", "qualidade_do_ar.xlsx"]
+          }
         },
         "pontos": {
           "title": "Pontos das medições de qualidade do ar",
@@ -427,7 +457,12 @@
           "formats": ["geojson", "gpkg", "parquet"],
           "is_spatial": true,
           "years": [],
-          "default": false
+          "default": false,
+          "backup": {
+            "repo": "inspercidades/data-releases",
+            "tag": "backup-2026-12-23",
+            "files": ["qualidade_do_ar_pontos.geojson", "qualidade_do_ar_pontos.gpkg", "qualidade_do_ar_pontos.parquet"]
+          }
         }
       },
       "formats": ["geojson", "gpkg", "parquet", "tab", "xlsx"],
@@ -452,7 +487,12 @@
           "formats": ["geojson", "gpkg", "parquet"],
           "is_spatial": true,
           "years": [],
-          "default": true
+          "default": true,
+          "backup": {
+            "repo": "inspercidades/data-releases",
+            "tag": "backup-2026-12-23",
+            "files": ["areas_coleta.geojson", "areas_coleta.gpkg", "areas_coleta.parquet"]
+          }
         }
       },
       "formats": ["geojson", "gpkg", "parquet"],
@@ -677,7 +717,12 @@
           "formats": ["geojson", "gpkg", "parquet"],
           "is_spatial": true,
           "years": [],
-          "default": true
+          "default": true,
+          "backup": {
+            "repo": "inspercidades/data-releases",
+            "tag": "backup-2026-12-23",
+            "files": ["faixa_azul.geojson", "faixa_azul.gpkg", "faixa_azul.parquet"]
+          }
         }
       },
       "formats": ["geojson", "gpkg", "parquet"],
@@ -702,7 +747,12 @@
           "formats": ["parquet", "tab", "xlsx"],
           "is_spatial": false,
           "years": [],
-          "default": true
+          "default": true,
+          "backup": {
+            "repo": "inspercidades/data-releases",
+            "tag": "backup-2026-12-23",
+            "files": ["sinistros.parquet", "sinistros.xlsx"]
+          }
         }
       },
       "formats": ["parquet", "tab", "xlsx"],
@@ -727,7 +777,12 @@
           "formats": ["geojson", "gpkg", "parquet", "tab", "xlsx"],
           "is_spatial": true,
           "years": [],
-          "default": true
+          "default": true,
+          "backup": {
+            "repo": "inspercidades/data-releases",
+            "tag": "backup-2026-12-23",
+            "files": ["trechos_agregados_sinistros.geojson", "trechos_agregados_sinistros.gpkg", "trechos_agregados_sinistros.parquet", "trechos_agregados_sinistros.xlsx"]
+          }
         }
       },
       "formats": ["geojson", "gpkg", "parquet", "tab", "xlsx"],

@@ -1,13 +1,13 @@
-alias,resource,title,file_pattern,default,documentation_pattern,release_tag
+alias,resource,title,file_pattern,default,documentation_pattern,release_tag,backup_tag
 itbi_sp,dados,Transações de ITBI,^itbi[.],true,^dict_itbi[.]xlsx$
 iptu_sp,dados,IPTU residencial,^iptu_residencial[.],true
 alvaras_sp,dados,Alvarás de construção,^alvaras[.],true
 alvaras_sp_2004_2021,dados,Alvarás de construção (2004–2021),^alvaras[.],true
 censo_setores_sp,dados,Densidade dos setores censitários,^censo_densidade[.],true
-iptu_verticalizacao_sp,dados,Densidade populacional,^densidade_populacional[.],true
-densidade_imoveis_sp,dados,Densidade de imoveis,^iptu_censo[.],true
+iptu_verticalizacao_sp,dados,Densidade populacional,^densidade_populacional[.],true,,,backup-2026-12-23
+densidade_imoveis_sp,dados,Densidade de imoveis,^iptu_censo[.],true,,,backup-2026-12-23
 geoses_sp,dados,Índice GeoSES,^geoses[.],true,^dict_geoses[.]xlsx$
-mortalidade_sp,distritos,Distritos com indicadores de mortalidade,^distritos_sp[.],true
+mortalidade_sp,distritos,Distritos com indicadores de mortalidade,^distritos_sp[.],true,,,backup-2026-12-23
 mortalidade_sp,serie_temporal,Série temporal por distrito e faixa etária (2010–2019),^serie_temporal_distrito__time_series[.],false,,mortalidade-sp-2026-12-19
 mortalidade_sp,serie_temporal_geral,"Série temporal por distrito, todas as idades (2010–2019)",^serie_temporal_distrito__geral_time_series[.],false,,mortalidade-sp-2026-12-19
 mortalidade_sp,recorte_2019,Recorte de 2019 por distrito e faixa etária,^recorte_2019__2019[.],false,,mortalidade-sp-2026-12-19
@@ -18,11 +18,11 @@ mortalidade_sp,materna_indicadores,Mortalidade materna: indicadores anuais por d
 mortalidade_sp,materna_raca_cor,Mortalidade materna: óbitos por distrito e raça/cor,^mortalidade_materna__raca_cor[.],false,,mortalidade-sp-2026-12-19
 mortalidade_sp,materna_causa_obito,Mortalidade materna: óbitos por causa (CID-10) e distrito,^mortalidade_materna__causa_obito[.],false,,mortalidade-sp-2026-12-19
 mortalidade_sp,materna_faixa_etaria,Mortalidade materna: óbitos por distrito e faixa etária,^mortalidade_materna__faixa_etaria[.],false,,mortalidade-sp-2026-12-19
-ilhas_calor_mare,dados,Medições de ilhas de calor,^ilhas_de_calor[.](parquet|tab|xlsx)$,true
-ilhas_calor_mare,pontos,Pontos das medições de ilhas de calor,^ilhas_de_calor_pontos[.],false
-qualidade_ar_mare,dados,Medições de qualidade do ar,^qualidade_do_ar[.](parquet|tab|xlsx)$,true
-qualidade_ar_mare,pontos,Pontos das medições de qualidade do ar,^qualidade_do_ar_pontos[.],false
-areas_coleta_mare,dados,Areas de coleta,^areas_coleta[.],true
+ilhas_calor_mare,dados,Medições de ilhas de calor,^ilhas_de_calor[.](parquet|tab|xlsx)$,true,,,backup-2026-12-23
+ilhas_calor_mare,pontos,Pontos das medições de ilhas de calor,^ilhas_de_calor_pontos[.],false,,,backup-2026-12-23
+qualidade_ar_mare,dados,Medições de qualidade do ar,^qualidade_do_ar[.](parquet|tab|xlsx)$,true,,,backup-2026-12-23
+qualidade_ar_mare,pontos,Pontos das medições de qualidade do ar,^qualidade_do_ar_pontos[.],false,,,backup-2026-12-23
+areas_coleta_mare,dados,Areas de coleta,^areas_coleta[.],true,,,backup-2026-12-23
 pemob_anual,dados,Bases anuais da PEMOB,^pemob_[0-9]{4}[.],true
 pemob_harmonizada,dados,Painel harmonizado da PEMOB,^pemob_harmonizada[.],true
 embarques_hora,dados,Embarques por horário,^emb_horarios[.],true
@@ -31,6 +31,6 @@ embarques_mensais,dados,Media diaria de embarques,^emb_media[.],true
 embarques_integracao,dados,Embarques por modo,^emb_modo[.],true
 linhas_motiva,dados,Linhas,^dim_line[.],true,^documentacao_linhas[.]
 estacoes_motiva,dados,Estações,^dim_station[.],true,^documentacao_estacaoes[.]
-faixa_azul_sp,dados,Faixa Azul,^faixa_azul[.],true,^dict_faixa_azul[.]xlsx$
-sinistros_sp,dados,Sinistros,^sinistros[.],true,^dict_sinistros[.]xlsx$
-sinistros_via_sp,dados,Sinistros agregados por trecho,^trechos_agregados_sinistros[.],true,^dict_trechos_agregados_sinistros[.]xlsx$
+faixa_azul_sp,dados,Faixa Azul,^faixa_azul[.],true,^dict_faixa_azul[.]xlsx$,,backup-2026-12-23
+sinistros_sp,dados,Sinistros,^sinistros[.],true,^dict_sinistros[.]xlsx$,,backup-2026-12-23
+sinistros_via_sp,dados,Sinistros agregados por trecho,^trechos_agregados_sinistros[.],true,^dict_trechos_agregados_sinistros[.]xlsx$,,backup-2026-12-23

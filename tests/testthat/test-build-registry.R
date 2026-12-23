@@ -409,3 +409,58 @@ test_that("release_assets() tells a missing release from a failed request", {
   status <- 200L
   expect_equal(release_assets("tag"), "a.csv")
 })
+
+new_backup_registry <- function() {
+  resource <- list(title = "Dados", file_pattern = "^dados[.]", formats = "tab")
+  return(list(example = list(resources = list(dados = resource))))
+}
+
+new_backup_resources <- function(tag = "backup-tag") {
+  return(data.frame(
+    alias = "example",
+    resource = "dados",
+    file_pattern = "^dados[.]",
+    backup_tag = tag
+  ))
+}
+
+test_that("add_backups() lists the backup files and keeps the resource", {
+  local_global_bindings(
+    release_assets = function(...) {
+      c("dados.csv", "dados.parquet", "dados.zip", "outro.csv", "manifest.csv")
+    }
+  )
+  registry <- new_backup_registry()
+
+  out <- add_backups(registry, new_backup_resources())
+
+  dados <- out$example$resources$dados
+  expect_equal(
+    dados$backup,
+    list(
+      repo = "inspercidades/data-releases",
+      tag = "backup-tag",
+      files = c("dados.csv", "dados.parquet")
+    )
+  )
+  dados$backup <- NULL
+  expect_equal(dados, registry$example$resources$dados)
+})
+
+test_that("add_backups() skips resources without a tag", {
+  local_global_bindings(
+    release_assets = function(...) stop("GitHub must not be contacted")
+  )
+  registry <- new_backup_registry()
+
+  expect_equal(add_backups(registry, new_backup_resources(NA)), registry)
+})
+
+test_that("add_backups() aborts when the backup lacks the resource", {
+  local_global_bindings(release_assets = function(...) "outro.csv")
+
+  expect_error(
+    add_backups(new_backup_registry(), new_backup_resources()),
+    "backup-tag"
+  )
+})

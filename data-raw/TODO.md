@@ -48,6 +48,18 @@ DataCite still lists version 5.0 with 11 files, updated on 2026-10-16.
       the sheet. If it was withdrawn, add the alias to `data-raw/retired.csv`.
       Rebuild the registry in the last two cases.
 
+### Backup copies
+
+`backup-2026-12-23` covers the files whose MD5 matched the published version.
+
+- [ ] Decide with the dataset owners whether `iptu_sp` and
+      `alvaras_sp_2004_2021` can be copied to GitHub. They carry parcel
+      identifiers, and Alvarás also carries addresses.
+- [ ] When Dataverse returns, back up the published files of
+      `censo_setores_sp`, `mortalidade_sp` (gpkg and parquet), the PEMOB
+      aliases, and the Motiva aliases. Confirm with ONMS that PEMOB and Motiva
+      can be copied.
+
 ## Catalog changes
 
 The Google Sheet drives the registry through `data-raw/build_registry.R`. Make

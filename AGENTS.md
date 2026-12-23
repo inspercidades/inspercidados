@@ -131,6 +131,19 @@ Dataverse or the GitHub API, and the result carries a `release` attribute
 up. The first case is `mortalidade_sp`, whose ten table resources come from
 `mortalidade-sp-2026-12-19` while `distritos` stays on Dataverse.
 
+**Backups cover Dataverse outages.** A resource whose `backup_tag` column in
+`data-raw/resources.csv` is filled gets a `backup` field with the same shape as
+`release`. `get_dataset()` and `query_dataset()` always try Dataverse first,
+because downloads there count towards the project's targets. `with_backup()`
+reads the backup only when the call fails and `/api/info/version` does not
+answer, so a withdrawn deposit is never served from its backup. Upload only
+files whose MD5 matches the published file and whose license allows it.
+`itbi_sp`, `iptu_sp`, and both Alvarás aliases have no backup because they carry
+parcel or address identifiers that await a decision by the dataset owners.
+`Rscript data-raw/build_registry.R --backups-only` refreshes the `backup` fields
+without contacting Dataverse. When a deposit is updated or withdrawn, publish a
+new backup or clear `backup_tag`.
+
 Example registry entry (shown unwrapped):
 
 ```json
