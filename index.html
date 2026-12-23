@@ -80,11 +80,8 @@
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
-<p>The stable version of the package is available on CRAN.</p>
+<p>Install the package from <a href="https://inspercidades.r-universe.dev/inspercidados" class="external-link">R-universe</a>.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"inspercidados"</span><span class="op">)</span></span></code></pre></div>
-<p>The development version of the package is available on <a href="https://inspercidades.r-universe.dev/inspercidados" class="external-link">R-universe</a>.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span></span>
 <span>  <span class="st">"inspercidados"</span>,</span>
 <span>  repos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
@@ -141,7 +138,7 @@
 <h2 id="browse-available-datasets">Browse available datasets<a class="anchor" aria-label="anchor" href="#browse-available-datasets"></a>
 </h2>
 <p><code><a href="reference/list_datasets.html">list_datasets()</a></code> returns a tibble of every dataset in the registry. The registry is read from GitHub once per session, so datasets added after a release appear without reinstalling. Offline, the package uses the copy it shipped with.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/inspercidades/inspercidados" class="external-link">inspercidados</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="reference/list_datasets.html">list_datasets</a></span><span class="op">(</span><span class="op">)</span></span>
@@ -161,7 +158,7 @@
 <span><span class="co">#&gt; # ℹ 13 more rows</span></span>
 <span><span class="co">#&gt; # ℹ 2 more variables: keywords &lt;chr&gt;, doi &lt;chr&gt;</span></span></code></pre></div>
 <p>Search by alias, title, description, theme, region, or keywords.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/list_datasets.html">list_datasets</a></span><span class="op">(</span><span class="st">"Mobilidade"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; # A tibble: 12 × 11</span></span>
 <span><span class="co">#&gt;    alias        title description theme region project access is_spatial formats</span></span>
@@ -185,7 +182,7 @@
 <h2 id="download-a-dataset">Download a dataset<a class="anchor" aria-label="anchor" href="#download-a-dataset"></a>
 </h2>
 <p>Pass a short alias to download a registered dataset.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># By alias</span></span>
 <span><span class="va">embarques</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/get_dataset.html">get_dataset</a></span><span class="op">(</span><span class="st">"embarques_mensais"</span><span class="op">)</span></span>
 <span></span>
@@ -199,7 +196,7 @@
 <span>  format <span class="op">=</span> <span class="st">"gpkg"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><code><a href="reference/list_resources.html">list_resources()</a></code> shows the logical datasets and formats inside a registered deposit.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/list_resources.html">list_resources</a></span><span class="op">(</span><span class="st">"qualidade_ar_mare"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; # A tibble: 2 × 6</span></span>
 <span><span class="co">#&gt;   resource title                                is_spatial years formats default</span></span>
@@ -207,7 +204,7 @@
 <span><span class="co">#&gt; 1 dados    Medições de qualidade do ar          FALSE      &lt;NA&gt;  parque… TRUE   </span></span>
 <span><span class="co">#&gt; 2 pontos   Pontos das medições de qualidade do… TRUE       &lt;NA&gt;  geojso… FALSE</span></span></code></pre></div>
 <p>Set <code>docs = TRUE</code> to return the data alongside its documentation. For datasets with a dictionary workbook, <code>docs</code> contains that workbook.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/get_dataset.html">get_dataset</a></span><span class="op">(</span><span class="st">"iptu_sp"</span>, docs <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">result</span><span class="op">$</span><span class="va">data</span></span>
 <span><span class="va">result</span><span class="op">$</span><span class="va">docs</span></span></code></pre></div>
@@ -216,7 +213,7 @@
 <h2 id="query-a-large-dataset">Query a large dataset<a class="anchor" aria-label="anchor" href="#query-a-large-dataset"></a>
 </h2>
 <p><code><a href="reference/query_dataset.html">query_dataset()</a></code> opens a registered parquet resource as a lazy table. Build a query with dplyr, then call <code>collect()</code> to bring the result into R. This needs the optional <code>duckdb</code>, <code>DBI</code>, <code>dbplyr</code>, and <code>dplyr</code> packages.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">itbi</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/query_dataset.html">query_dataset</a></span><span class="op">(</span><span class="st">"itbi_sp"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">itbi</span> <span class="op">|&gt;</span></span>
@@ -229,7 +226,7 @@
 <h2 id="cite-a-dataset">Cite a dataset<a class="anchor" aria-label="anchor" href="#cite-a-dataset"></a>
 </h2>
 <p><code><a href="reference/cite_dataset.html">cite_dataset()</a></code> fetches metadata from Dataverse and returns a citation in plain text, BibTeX, or RIS.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/cite_dataset.html">cite_dataset</a></span><span class="op">(</span><span class="st">"embarques_mensais"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/cite_dataset.html">cite_dataset</a></span><span class="op">(</span><span class="st">"embarques_mensais"</span>, format <span class="op">=</span> <span class="st">"bibtex"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/cite_dataset.html">cite_dataset</a></span><span class="op">(</span><span class="st">"embarques_mensais"</span>, format <span class="op">=</span> <span class="st">"ris"</span><span class="op">)</span></span></code></pre></div>
@@ -238,7 +235,7 @@
 <h2 id="explore-the-study-behind-a-dataset">Explore the study behind a dataset<a class="anchor" aria-label="anchor" href="#explore-the-study-behind-a-dataset"></a>
 </h2>
 <p>Most datasets come from a research study whose pipeline lives in its own repository. <code><a href="reference/open_project.html">open_project()</a></code> prints the study, lists its datasets, and opens the repository.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/open_project.html">open_project</a></span><span class="op">(</span><span class="st">"faixa_azul"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
