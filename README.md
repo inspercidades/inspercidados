@@ -19,13 +19,7 @@ find, download, and cite datasets in a few short commands.
 
 ## Installation
 
-The stable version of the package is available on CRAN.
-
-``` r
-install.packages("inspercidados")
-```
-
-The development version of the package is available on
+Install the package from
 [R-universe](https://inspercidades.r-universe.dev/inspercidados).
 
 ``` r
