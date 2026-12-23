@@ -79,6 +79,11 @@ attribute and
 [`cite_dataset()`](https://inspercidades.github.io/inspercidados/reference/cite_dataset.md)
 still point to the Dataverse deposit.
 
+Some datasets also have a backup copy in a GitHub release. When Insper
+Dataverse is offline, `get_dataset()` reads the backup, says so in a
+message, and sets the same `"release"` attribute. A backup may offer
+fewer formats and usually has no documentation workbook.
+
 When `format` is omitted, spatial resources prefer GeoPackage and
 GeoJSON; other resources prefer RDS, Parquet, delimited text, and Excel.
 Formats that need an uninstalled suggested package are skipped.

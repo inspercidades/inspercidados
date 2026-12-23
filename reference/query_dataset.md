@@ -53,7 +53,8 @@ for the others. When a resource is split into annual files and `year` is
 
 Resources temporarily served from a GitHub release (see
 [`get_dataset()`](https://inspercidades.github.io/inspercidados/reference/get_dataset.md))
-are read from the release instead of Dataverse.
+are read from the release instead of Dataverse. Datasets with a backup
+copy are read from the backup when Dataverse is offline.
 
 DuckDB loads `httpfs` from its shared extension cache or installs it on
 the first call. The cache is stored under `~/.duckdb`.

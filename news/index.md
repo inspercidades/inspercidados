@@ -1,5 +1,19 @@
 # Changelog
 
+## inspercidados 0.7.0
+
+- Added backup copies for part of the catalog. When Insper Dataverse is
+  offline,
+  [`get_dataset()`](https://inspercidades.github.io/inspercidados/reference/get_dataset.md)
+  and
+  [`query_dataset()`](https://inspercidades.github.io/inspercidados/reference/query_dataset.md)
+  read the copy from a GitHub release, say so in a message, and set a
+  `release` attribute on the result. Dataverse is still tried first.
+- Changed the error for datasets without a backup to say that Dataverse
+  is not responding.
+- Changed release downloads to allow up to 10 minutes instead of R’s
+  default of 60 seconds.
+
 ## inspercidados 0.6.0
 
 - Added ten table resources to `mortalidade_sp` (time series, 2019

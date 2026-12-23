@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">inspercidados</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -42,6 +42,12 @@
       <small>Source: <a href="https://github.com/inspercidades/inspercidados/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.7.0" id="inspercidados-070">inspercidados 0.7.0<a class="anchor" aria-label="anchor" href="#inspercidados-070"></a></h2>
+<ul><li>Added backup copies for part of the catalog. When Insper Dataverse is offline, <code><a href="../reference/get_dataset.html">get_dataset()</a></code> and <code><a href="../reference/query_dataset.html">query_dataset()</a></code> read the copy from a GitHub release, say so in a message, and set a <code>release</code> attribute on the result. Dataverse is still tried first.</li>
+<li>Changed the error for datasets without a backup to say that Dataverse is not responding.</li>
+<li>Changed release downloads to allow up to 10 minutes instead of R’s default of 60 seconds.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.0" id="inspercidados-060">inspercidados 0.6.0<a class="anchor" aria-label="anchor" href="#inspercidados-060"></a></h2>
 <ul><li>Added ten table resources to <code>mortalidade_sp</code> (time series, 2019 snapshot, relative-risk trends, and maternal mortality tables). They are served from a temporary GitHub release until the Dataverse deposit catches up. <code><a href="../reference/get_dataset.html">get_dataset()</a></code> says so when downloading and sets a <code>release</code> attribute on the result.</li>
