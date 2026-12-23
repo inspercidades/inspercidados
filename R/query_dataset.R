@@ -90,7 +90,13 @@ open_parquet <- function(definition, doi, release, year) {
 
   con <- duckdb_connection()
   query <- read_parquet_sql(urls)
-  data <- dplyr::tbl(con, dplyr::sql(query))
+  data <- tryCatch(
+    dplyr::tbl(con, dplyr::sql(query)),
+    error = function(e) {
+      class(e) <- c("inspercidados_request", class(e))
+      rlang::cnd_signal(e)
+    }
+  )
   attr(data, "doi") <- doi
   if (!is.null(release)) {
     attr(data, "release") <- release_label(release)

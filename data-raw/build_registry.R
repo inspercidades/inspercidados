@@ -638,10 +638,16 @@ build_dataset_registry <- function(catalog, aliases, resources, retired) {
   return(registry)
 }
 
-# Adds a `backup` release to every resource with a backup_tag in
-# resources.csv. The package reads it only while Dataverse is offline, so it
-# never changes the resource's formats.
+# Sets the `backup` release of every resource from the backup_tag column in
+# resources.csv, and removes the backups whose tag was cleared. The package
+# reads it only while Dataverse is offline, so it never changes the resource's
+# formats.
 add_backups <- function(registry, resources) {
+  for (alias in names(registry)) {
+    for (resource in names(registry[[alias]]$resources)) {
+      registry[[alias]]$resources[[resource]]$backup <- NULL
+    }
+  }
   rows <- which(!is.na(resources$backup_tag))
   assets <- list()
   for (row in rows) {
@@ -657,8 +663,9 @@ add_backups <- function(registry, resources) {
           "Backup release {.val {tag}} was not found in {.val {release_repo}}."
         )
     }
+    # The package filters files with the registry's pattern.
     own <- grep(
-      resources$file_pattern[row],
+      registry[[alias]]$resources[[resource]]$file_pattern,
       assets[[tag]],
       value = TRUE,
       perl = TRUE

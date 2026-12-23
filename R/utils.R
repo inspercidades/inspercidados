@@ -651,9 +651,9 @@ release_label <- function(release) {
 
 # Backup copies ---------------------------------------------------------------
 
-# Calls `read(release)` with the resource's own source. When that fails and
-# Dataverse is offline, calls it again with the backup release. Errors raised
-# while Dataverse answers pass through, so a withdrawn deposit is never served
+# Calls `read(release)` with the resource's own source. When a request to
+# Dataverse fails and the server is offline, calls it again with the backup
+# release. A 404 always passes through, so a withdrawn deposit is never served
 # from its backup.
 with_backup <- function(read, definition, doi) {
   release <- definition[["release"]]
@@ -663,9 +663,7 @@ with_backup <- function(read, definition, doi) {
   if (is.null(error)) {
     return(out)
   }
-  # Without a backup, an rlang error is this package's own validation.
-  own_error <- is.null(backup) && inherits(error, "rlang_error")
-  if (!is.null(release) || own_error || server_online()) {
+  if (!is.null(release) || !is_request_error(error) || server_online()) {
     rlang::cnd_signal(error)
   }
   if (is.null(backup)) {
@@ -682,6 +680,18 @@ with_backup <- function(read, definition, doi) {
     "!" = "Insper Dataverse is not responding. Using the backup copy."
   ))
   return(read(backup))
+}
+
+# The dataverse package raises plain errors, while validation and missing
+# packages raise rlang errors. DuckDB raises rlang errors too, so
+# open_parquet() marks its failed reads with a class.
+is_request_error <- function(error) {
+  if (grepl("HTTP 404", conditionMessage(error), fixed = TRUE)) {
+    return(FALSE)
+  }
+  return(
+    inherits(error, "inspercidados_request") || !inherits(error, "rlang_error")
+  )
 }
 
 # Documentation workbooks hold one "Dic. <table>" sheet per data file, named

@@ -150,29 +150,82 @@ test_that("release downloads allow more than R's default minute", {
   expect_equal(getOption("timeout"), 60)
 })
 
-test_that("query_dataset() reads the backup when Dataverse is offline", {
-  skip_if_not_installed("duckdb", "1.5.5")
-  skip_if_not_installed("dbplyr")
+# The deposit answered 404 before the server stopped answering.
+test_that("a 404 is never covered by the backup, even if the server drops", {
+  state <- local_backup_mocks(online = FALSE, listing = http_error(404))
+
+  expect_error(suppressMessages(get_dataset("example")), "HTTP 404")
+  expect_length(state$urls, 0)
+})
+
+test_that("a missing reader package is reported, not replaced by a backup", {
+  state <- local_backup_mocks(online = FALSE, listing = list_backup_files)
+  local_mocked_bindings(
+    read_dv_file = function(...) rlang::abort("Package readxl is required")
+  )
+
+  expect_error(
+    suppressMessages(get_dataset("example", format = "csv")),
+    "readxl"
+  )
+  expect_length(state$urls, 0)
+})
+
+# Real DuckDB over local files: `source` stands in for the Dataverse file and
+# the backup is a parquet file on disk.
+local_query_mocks <- function(online, listing, .env = parent.frame()) {
   entry <- backup_entry()
   entry$resources$dados$formats <- list("parquet")
   entry$resources$dados$backup$files <- list("dados.parquet")
-  local_backup_mocks(online = FALSE)
-  urls <- NULL
+  local_backup_mocks(online = online, listing = listing, .env = .env)
+  dir <- withr::local_tempdir(.local_envir = .env)
+  con <- DBI::dbConnect(duckdb::duckdb(shared_home = FALSE))
+  withr::defer(DBI::dbDisconnect(con, shutdown = TRUE), envir = .env)
+  DBI::dbExecute(
+    con,
+    sprintf(
+      "COPY (SELECT 7 AS x) TO '%s' (FORMAT parquet)",
+      file.path(dir, "dados.parquet")
+    )
+  )
   local_mocked_bindings(
     registry_entry = function(...) entry,
-    duckdb_connection = function() "connection",
-    read_parquet_sql = function(x) {
-      urls <<- x
-      return("SELECT 1")
-    }
+    duckdb_connection = function() con,
+    release_url = function(release, filename) file.path(dir, filename),
+    parquet_file_urls = function(...) file.path(dir, "unreachable.parquet"),
+    .env = .env
   )
-  local_mocked_bindings(
-    tbl = function(src, from, ...) data.frame(),
-    .package = "dplyr"
-  )
+}
+
+skip_if_no_duckdb <- function() {
+  skip_if_not_installed("duckdb", "1.5.5")
+  skip_if_not_installed("dbplyr")
+  skip_if_not_installed("withr")
+}
+
+test_that("query_dataset() reads the backup when the listing fails", {
+  skip_if_no_duckdb()
+  local_query_mocks(online = FALSE, listing = http_error(503))
 
   out <- suppressMessages(query_dataset("example"))
 
-  expect_match(urls, "backup-tag/dados.parquet", fixed = TRUE)
+  expect_equal(dplyr::collect(out)$x, 7)
   expect_equal(attr(out, "release"), backup_label)
+})
+
+test_that("query_dataset() reads the backup when the file cannot be opened", {
+  skip_if_no_duckdb()
+  local_query_mocks(online = FALSE, listing = list_backup_files)
+
+  out <- suppressMessages(query_dataset("example"))
+
+  expect_equal(dplyr::collect(out)$x, 7)
+  expect_equal(attr(out, "release"), backup_label)
+})
+
+test_that("query_dataset() does not serve a backup of a withdrawn deposit", {
+  skip_if_no_duckdb()
+  local_query_mocks(online = FALSE, listing = http_error(404))
+
+  expect_error(suppressMessages(query_dataset("example")), "HTTP 404")
 })

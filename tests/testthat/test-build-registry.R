@@ -464,3 +464,19 @@ test_that("add_backups() aborts when the backup lacks the resource", {
     "backup-tag"
   )
 })
+
+test_that("add_backups() removes a backup whose tag was cleared", {
+  local_global_bindings(release_assets = function(...) "dados.csv")
+  registry <- new_backup_registry()
+  with_copy <- add_backups(registry, new_backup_resources())
+
+  expect_equal(add_backups(with_copy, new_backup_resources(NA)), registry)
+})
+
+test_that("add_backups() matches files with the registry's pattern", {
+  local_global_bindings(release_assets = function(...) "renamed.csv")
+  resources <- new_backup_resources()
+  resources$file_pattern <- "^renamed[.]"
+
+  expect_error(add_backups(new_backup_registry(), resources), "backup-tag")
+})
