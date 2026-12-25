@@ -10,8 +10,9 @@ from ._dataverse import list_files, read_file, read_metadata, with_backup
 from ._readers import read_docs, reader_for
 from ._registry import InspercidadosError, as_list, quoted
 from ._release import read_release_file, release_label
-from ._resolve import registry_entry, resolve_dataset, resolve_resource_name
+from ._resolve import find_resource, resolve_dataset
 from ._select import (
+    check_year,
     detect_file_type,
     effective_ext,
     format_priority,
@@ -46,7 +47,9 @@ def get_dataset(dataset, *, resource=None, year=None, format=None, docs=False):
     -------
     pandas.DataFrame or geopandas.GeoDataFrame
         Spatial files need geopandas, and Excel files need openpyxl. The
-        geometry column of a GeoDataFrame is always called "geometry". The DOI
+        geometry column of a GeoDataFrame is always called "geometry". The parquet
+        file of a spatial resource gives a plain data frame, with the geometry as
+        WKB bytes. The DOI
         is in ``.attrs["doi"]``, and the GitHub release that served the file, if
         any, in ``.attrs["release"]``.
 
@@ -60,21 +63,17 @@ def get_dataset(dataset, *, resource=None, year=None, format=None, docs=False):
     >>> get_dataset("pemob_anual", year=2023)  # doctest: +SKIP
     >>> get_dataset("qualidade_ar_mare", resource="pontos")  # doctest: +SKIP
     """
-    entry = registry_entry(dataset)
-    if entry is None:
-        raise InspercidadosError(
-            "get_dataset() requires a registered dataset alias.\n"
-            "Run list_datasets() to see available aliases."
-        )
-    doi = resolve_dataset(dataset)
-    resource = resolve_resource_name(entry, dataset, resource)
-    definition = entry["resources"][resource]
+    doi, resource, definition = find_resource("get_dataset", dataset, resource)
+    # Checked before any request, so an outage does not hide a mistake.
+    year = check_year(year)
     if format is not None:
         if not isinstance(format, str):
             raise TypeError("`format` must be a single string or None.")
         format = format.lower()
         formats = as_list(definition["formats"])
-        if format == "rds" and "rds" in formats:
+        if format not in formats:
+            raise _unavailable(format, resource, formats)
+        if format == "rds":
             others = [x for x in formats if x != "rds"]
             raise InspercidadosError(
                 f"Python cannot read .rds files.\nAvailable formats: {quoted(others)}"
@@ -84,7 +83,7 @@ def get_dataset(dataset, *, resource=None, year=None, format=None, docs=False):
         warnings.warn(
             f"Dataset {quoted(dataset)} contains spatial data.\n"
             "Install geopandas to read it as a GeoDataFrame.\n"
-            "Falling back to a non-spatial format.",
+            "Looking for a non-spatial format instead.",
             stacklevel=2,
         )
     read = partial(
@@ -118,7 +117,8 @@ def get_dataverse(x, *, filename=None, file_pattern=None, year=None, files=False
     year : int or str, optional
         Year that the file name must contain.
     files : bool
-        True returns the names of the files and downloads nothing.
+        True returns the names of the files and downloads nothing. A name used in
+        more than one folder comes with its folder.
 
     Returns
     -------
@@ -132,7 +132,14 @@ def get_dataverse(x, *, filename=None, file_pattern=None, year=None, files=False
     doi = resolve_dataset(x)
     _log.info("Fetching file list for %s", doi)
     listing = list_files(doi)
-    names = [file.label for file in listing]
+    labels = [file.label for file in listing]
+    # Files in different folders can share a name.
+    names = [
+        f"{file.folder}/{file.label}"
+        if file.folder and labels.count(file.label) > 1
+        else file.label
+        for file in listing
+    ]
     if files:
         return names
 
@@ -175,16 +182,11 @@ def _read_resource(definition, resource, doi, release, *, year, format, docs):
         )
 
     if format is not None:
-        formats = as_list(definition["formats"])
-        if release:
-            # A backup copy may lack some of the deposited formats.
-            present = {effective_ext(name) for name in names}
-            formats = [x for x in formats if x in present]
+        # A backup copy may lack some of the deposited formats.
+        present = {effective_ext(name) for name in names}
+        formats = [x for x in as_list(definition["formats"]) if x in present]
         if format not in formats:
-            raise InspercidadosError(
-                f"Format {quoted(format)} is not available for resource "
-                f"{quoted(resource)}.\nAvailable formats: {quoted(formats)}"
-            )
+            raise _unavailable(format, resource, formats)
         names = [name for name in names if effective_ext(name) == format]
 
     spatial = definition.get("is_spatial") is True
@@ -227,6 +229,13 @@ def _read_resource(definition, resource, doi, release, *, year, format, docs):
         url = f"https://doi.org/{doi}"
         table = {**read_metadata(doi), "doi": doi, "url": url}
     return {"data": data, "docs": table}
+
+
+def _unavailable(format, resource, formats):
+    return InspercidadosError(
+        f"Format {quoted(format)} is not available for resource "
+        f"{quoted(resource)}.\nAvailable formats: {quoted(formats)}"
+    )
 
 
 def _find_workbook(names, definition):

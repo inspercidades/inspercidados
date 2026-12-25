@@ -1221,5 +1221,32 @@
       "authors": "Équipe do Laboratório; Souza; Lima",
       "year": "2023"
     }
+  },
+  "citations": {
+    "recorded_identifier": {
+      "text": "Jiang, Qi (2026). Replication Data for: N-contact modulation for high-performance inverted perovskite photovoltaics. Insper Dataverse. https://doi.org/10.60873/FK2/TEST",
+      "bibtex": "@dataset{Jiang2026,\n  author    = {Jiang, Qi},\n  title     = {Replication Data for: N-contact modulation for high-performance inverted perovskite photovoltaics},\n  year      = {2026},\n  publisher = {Insper Dataverse},\n  doi       = {10.60873/FK2/TEST}\n}",
+      "ris": "TY  - DATA\nAU  - Jiang, Qi\nTI  - Replication Data for: N-contact modulation for high-performance inverted perovskite photovoltaics\nPY  - 2026\nPB  - Insper Dataverse\nDO  - https://doi.org/10.60873/FK2/TEST\nER  -"
+    },
+    "recorded_affiliation": {
+      "text": "Durbin, Philip (2026). Open Source at Harvard. Insper Dataverse. https://doi.org/10.60873/FK2/TEST",
+      "bibtex": "@dataset{Durbin2026,\n  author    = {Durbin, Philip},\n  title     = {Open Source at Harvard},\n  year      = {2026},\n  publisher = {Insper Dataverse},\n  doi       = {10.60873/FK2/TEST}\n}",
+      "ris": "TY  - DATA\nAU  - Durbin, Philip\nTI  - Open Source at Harvard\nPY  - 2026\nPB  - Insper Dataverse\nDO  - https://doi.org/10.60873/FK2/TEST\nER  -"
+    },
+    "two_authors": {
+      "text": "Gonçalves, João; Insper Cidades (2025). Sinistros em São Paulo [2019-2024]. Insper Dataverse. https://doi.org/10.60873/FK2/TEST",
+      "bibtex": "@dataset{Gonalves2025,\n  author    = {Gonçalves, João; Insper Cidades},\n  title     = {Sinistros em São Paulo [2019-2024]},\n  year      = {2025},\n  publisher = {Insper Dataverse},\n  doi       = {10.60873/FK2/TEST}\n}",
+      "ris": "TY  - DATA\nAU  - Gonçalves, João\nAU  - Insper Cidades\nTI  - Sinistros em São Paulo [2019-2024]\nPY  - 2025\nPB  - Insper Dataverse\nDO  - https://doi.org/10.60873/FK2/TEST\nER  -"
+    },
+    "no_authors": {
+      "text": "Insper Cidades (2024). Sem autores. Insper Dataverse. https://doi.org/10.60873/FK2/TEST",
+      "bibtex": "@dataset{InsperCidades2024,\n  author    = {Insper Cidades},\n  title     = {Sem autores},\n  year      = {2024},\n  publisher = {Insper Dataverse},\n  doi       = {10.60873/FK2/TEST}\n}",
+      "ris": "TY  - DATA\nAU  - Insper Cidades\nTI  - Sem autores\nPY  - 2024\nPB  - Insper Dataverse\nDO  - https://doi.org/10.60873/FK2/TEST\nER  -"
+    },
+    "three_names": {
+      "text": "Équipe do Laboratório; Souza; Lima (2023). Chaves {e} acentos. Insper Dataverse. https://doi.org/10.60873/FK2/TEST",
+      "bibtex": "@dataset{quipedoLaboratrio2023,\n  author    = {Équipe do Laboratório; Souza; Lima},\n  title     = {Chaves {e} acentos},\n  year      = {2023},\n  publisher = {Insper Dataverse},\n  doi       = {10.60873/FK2/TEST}\n}",
+      "ris": "TY  - DATA\nAU  - Équipe do Laboratório\nAU  - Souza\nAU  - Lima\nTI  - Chaves {e} acentos\nPY  - 2023\nPB  - Insper Dataverse\nDO  - https://doi.org/10.60873/FK2/TEST\nER  -"
+    }
   }
 }

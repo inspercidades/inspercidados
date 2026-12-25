@@ -151,6 +151,24 @@ documentation <- lapply(metadata, function(meta) {
   ))
 })
 
+citations <- lapply(names(metadata), function(case) {
+  testthat::local_mocked_bindings(
+    get_dataset = function(...) metadata[[case]],
+    .package = "dataverse"
+  )
+  formats <- c("text", "bibtex", "ris")
+  names(formats) <- formats
+  return(lapply(formats, function(format) {
+    out <- NULL
+    capture.output(
+      suppressMessages(out <- cite_dataset("10.60873/FK2/TEST", format = format)),
+      type = "message"
+    )
+    return(out)
+  }))
+})
+names(citations) <- names(metadata)
+
 jsonlite::write_json(
   list(
     list_datasets = datasets,
@@ -158,7 +176,8 @@ jsonlite::write_json(
     list_projects = projects,
     resolve_dataset = resolved,
     select_dv_file = selected,
-    documentation = documentation
+    documentation = documentation,
+    citations = citations
   ),
   file.path(fixtures, "golden.json"),
   auto_unbox = TRUE,
