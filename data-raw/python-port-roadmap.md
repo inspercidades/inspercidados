@@ -2,13 +2,30 @@
 
 Internal planning note. This file lives in `data-raw/`, which `.Rbuildignore`
 excludes from the R build and pkgdown never renders. It describes how to build
-a Python client with function parity to the R package at version 0.6.0. No
+a Python client with function parity to the R package at version 0.7.0. No
 Python code exists yet.
 
 Every contract below comes from the R sources (`R/*.R`), `NAMESPACE`,
 `inst/datasets.json`, `inst/projects.json`, the test suite, and `AGENTS.md`
-as of tag `v0.6.0` (commit `8b6bc56`). Where the code and `AGENTS.md`
+as of version 0.7.0 (commit `5f92a28`). Where the code and `AGENTS.md`
 disagree, the code wins.
+
+## Status on 2026-12-25
+
+The contracts are written and the design is ready to build. Publishing has to
+wait for Insper Dataverse, which has answered HTTP 503 in every check since
+2026-12-19.
+
+- 21 of the 35 active resources can be downloaded today from GitHub releases
+  (10 through `release`, 11 through `backup`). They cover the default resource
+  of 9 of the 23 active aliases, so most of the download code can be tested
+  live before Dataverse returns.
+- `itbi_sp`, `alvaras_sp`, and `geoses_sp` have no public deposit (see
+  `TODO.md`) and will fail even after the server returns.
+- `query_dataset()` fails in R for the 7 spatial parquet resources served from the
+  backup release. DuckDB 1.5.5 and 2.0.1 both reject their GeoParquet metadata,
+  which has no version field. `SET enable_geoparquet_conversion=false` makes
+  them readable, with the geometry as WKB bytes.
 
 ## Goal and scope
 
@@ -81,6 +98,11 @@ Registry shapes the reader must normalize (checked against the current
   `_unpublished_23`.
 - `resources.<name>.documentation_pattern` is a string or `null`.
 - `list_datasets()` treats a missing `status` as `"active"`.
+- `resources.<name>.years` is a list, or a string when there is one year.
+- `resources.<name>.backup` is absent or has the same shape as `release`.
+  `files` is a string when the backup holds one file (`mortalidade_sp`
+  `distritos`). Pass every such field through one `_as_list()` helper, since
+  iterating the raw string would walk its characters.
 - `resources.<name>.release` is absent or an object with `repo`, `tag`, and
   `files`. `files` lists the resource's data files plus the release's
   documentation workbook. See "Release bridge" below.
@@ -90,8 +112,8 @@ Registry shapes the reader must normalize (checked against the current
 Order matters and differs slightly from the prose in `AGENTS.md`.
 
 1. Reject anything that is not a single non-empty string.
-2. If the input starts with `http://`, `https://`, or `doi:` (any case),
-   extract the first match of `10\.(?:60873|48808)/[A-Za-z0-9._/-]+`, then
+2. If the input starts with `http://` or `https://` (lower case only, as in R),
+   or with `doi:` in any case, extract the first match of `10\.(?:60873|48808)/[A-Za-z0-9._/-]+`, then
    strip trailing `/`, `&`, `#`, `?`. This covers `https://doi.org/...`,
    landing pages with `?persistentId=doi:...&version=...`, and bare `doi:`.
    No match raises "Could not extract an Insper Dataverse DOI".
@@ -117,7 +139,7 @@ Order matters and differs slightly from the prose in `AGENTS.md`.
   case-insensitive regex filters on their own column. Missing values never
   match.
 - `spatial=True` keeps spatial rows; `spatial=False` drops them.
-- Zero rows emits "No datasets matched." and returns the empty frame.
+- Zero rows warns "No datasets matched." and returns the empty frame.
 
 `list_resources(dataset)`: alias only. Unregistered input raises; retired and
 unpublished raise through `resolve_dataset()`. Columns are `resource`, `title`,
@@ -126,13 +148,14 @@ unpublished raise through `resolve_dataset()`. Columns are `resource`, `title`,
 
 `list_projects(project)`: columns `project`, `title`, `repo_url`,
 `visibility`, `n_datasets`, `datasets` (comma-joined). The filter matches
-`project` or `title`, case-insensitively. Zero matches emits a message.
+`project` or `title`, case-insensitively. Zero matches warns.
 
 `open_project(x, open=True)`: try `x` as a project slug, then as an alias
 whose `project` field names a known project. Print the title, slug, datasets,
 and repository. Warn when `visibility` is `"private"`. With no `repo_url`,
-say the code is not published and return `None`. Open the browser only when
-`open` is true and the session is interactive. Return the URL.
+say the code is not published and return `None`. Return the URL. `open=True`
+always calls `webbrowser.open()`. R also requires an interactive session, which
+Python cannot define reliably, so scripts pass `open=False`.
 
 ### File selection (`select_dv_file()`)
 
@@ -154,13 +177,14 @@ hardest.
 6. No preferred extension found: strict raises, non-strict warns and takes
    the first candidate.
 
-Format preference (`format_priority()`), with unavailable readers removed:
+Format preference (`format_priority()`) in Python:
 
-- Spatial: `gpkg`, `geojson`, `rds`, `parquet`, `tab`, `csv`, `xlsx`.
-- Other: `rds`, `parquet`, `tab`, `csv`, `gpkg`, `geojson`, `xlsx`.
+- Spatial: `gpkg`, `geojson`, `parquet`, `tab`, `csv`, `xlsx`.
+- Other: `parquet`, `tab`, `csv`, `gpkg`, `geojson`, `xlsx`.
 
-R keeps `rds`, `tab`, `csv`, and `xlsx` in the list even when their reader is
-missing; only `parquet` and the spatial formats depend on installed packages.
+R puts `rds` ahead of `parquet`, and Python has no `rds` reader (decision 4).
+`gpkg` and `geojson` leave the list when geopandas is missing. Spatial
+resources then fall back to `parquet`, whose geometry column holds WKB bytes.
 
 ### Release bridge
 
@@ -187,6 +211,34 @@ while `distritos` stays on Dataverse.
   registry `schema_version` stayed at 1 on purpose, so the Python client must
   support `release` from its first version.
 
+### Backups
+
+Added in R 0.7.0 (`with_backup()` in `R/utils.R`). `get_dataset()` and
+`query_dataset()` share this logic. `get_dataverse()` and `cite_dataset()` do
+not use it.
+
+1. Read from the resource's own source, which is Dataverse unless `release` is
+   set.
+2. On a failed request, re-raise when the resource has a `release`, when the
+   response was a 404, or when `/api/info/version` answers 200 within 5
+   seconds. A withdrawn deposit must never be served from its backup.
+3. Otherwise read from `backup` through the release code path, after a warning
+   saying that Dataverse is not responding. Without a `backup`, raise
+   "Insper Dataverse is not responding" and name the DOI.
+4. A backup may lack some formats. Intersect the resource's `formats` with the
+   extensions of the backup files before checking `format`.
+5. The result carries `attrs["release"]`, as for a release resource. No backup
+   holds a documentation workbook today, so `docs=True` returns `docs=None`
+   with a warning.
+
+Only request failures count. Validation errors, missing extras, and parsing
+errors pass through unchanged. The HTTP helper raises a private
+`_RequestError` carrying the status code. In `query_dataset()`, only
+`duckdb.IOException` and its subclass `duckdb.HTTPException` count as request
+failures, so a malformed file is never reported as an outage. A 404 is an
+`HTTPException` with `status_code` 404. This differs from R on purpose, since R
+treats every DuckDB error as a request failure.
+
 ### Downloads
 
 `get_dataset(dataset, *, resource=None, year=None, format=None, docs=False)`:
@@ -207,10 +259,12 @@ while `distritos` stays on Dataverse.
    priority list.
 9. Find the documentation workbook: among all listed files, not only the
    resource's, keep `.xlsx`/`.xls` names matching `documentation_pattern`,
-   or `^documenta` (case-insensitive) when the pattern is null.
+   or `^documenta` (case-insensitive) when the pattern is null. Match on the
+   listed label, as R does, so an ingested `Documentacao.tab` is ignored.
 10. Check every needed reader before the first download: the data reader
     and, with `docs=True` and a workbook found, the Excel reader. A missing
-    extra raises before any network call.
+    extra raises before the first file download. The file listing comes
+    earlier, in step 6.
 11. Download and read the file (from Dataverse or the release) and attach
     the DOI (`df.attrs["doi"]`), plus `release` for a release resource.
 12. With `docs=True` and a workbook, read the sheet named `Dic. <stem>`,
@@ -239,11 +293,25 @@ while `distritos` stays on Dataverse.
 | `csv_gz`, `tab_gz` | `.csv.gz`, `.tab.gz`, `.tsv.gz` | readr on a temp file | pandas with `compression="gzip"` |
 | `parquet` | `.parquet`, `.pq` | `arrow::read_parquet` | `pandas.read_parquet` (pyarrow) |
 | `gpkg`, `geojson` | `.gpkg`, `.geojson`, `.json` | `sf::st_read` | `geopandas.read_file` |
-| `xlsx` | `.xlsx`, `.xls` | `readxl::read_excel` | `pandas.read_excel` (openpyxl) |
+| `xlsx` | `.xlsx` only | `readxl::read_excel` (also `.xls`) | `pandas.read_excel` (openpyxl) |
 | `rds` | `.rds` | `readRDS` | see decision 4 |
 
 Any other type raises "Unsupported file type" naming the file. Delimited text
 must download the original upload, because Dataverse ingests `.tab` files.
+`.xls` is unsupported because openpyxl cannot read it, and no registered resource
+ships one.
+
+Pass `keep_default_na=False, na_values=["", "NA"]` to `read_csv`. The pandas
+default also turns text such as `None` into a missing value, while readr treats
+only empty cells and `NA` as missing.
+
+A `.tab` label does not guarantee tab-separated text. Dataverse renames any
+ingested table to `.tab`, so an uploaded workbook is listed as
+`Documentacao.tab` with `originalFileName` set to the `.xlsx`. The file listing
+carries `originalFileFormat` and `originalFileName` for ingested files only.
+Use their presence to decide whether to send `format=original`, and use the
+original name's extension to choose the reader. This differs from R on purpose,
+since R always reads a `.tab` as tab-separated.
 
 ### Lazy queries
 
@@ -258,10 +326,12 @@ must download the original upload, because Dataverse ingests `.tab` files.
   `gbrecs=true` keeps queries out of Dataverse download counts.
 - For a release resource, filter `release.files` the same way and use the
   release download URLs. GitHub redirects each one to a signed link that
-  DuckDB can range-read. Attach the `release` label as well as the DOI.
+  DuckDB can range-read.
 - Read with `read_parquet([...], union_by_name = true)` on one cached DuckDB
-  connection that loads `httpfs`, installing it on first failure.
-- Return a `duckdb.DuckDBPyRelation`.
+  connection that runs `SET enable_geoparquet_conversion=false`. DuckDB for
+  Python installs and loads `httpfs` by itself.
+- Return a `duckdb.DuckDBPyRelation`. DuckDB 2.0 removed `fetchone()` from
+  relations, so examples use `.df()` and `.fetchall()`.
 
 ### Citations
 
@@ -272,8 +342,10 @@ must download the original upload, because Dataverse ingests `.tab` files.
   `dsDescription[].dsDescriptionValue`. Year comes from `publicationDate`,
   then `releaseTime`, then the current year. Missing authors become
   `"Insper Cidades"`.
-- Formats must match R byte for byte. The BibTeX key is the letters of the
-  first author's surname (text before the first `,` or `;`) plus the year.
+- Formats must match R byte for byte. The BibTeX key is the
+  first author's surname (text before the first `,` or `;`) plus the year, with
+  everything outside `[A-Za-z]` removed from the name. `Gonçalves` becomes
+  `Gonalves`, so do not use `str.isalpha()`.
   RIS writes one `AU` line per author. The publisher is `Insper Dataverse`.
 
 ### Dataverse access boundary
@@ -305,116 +377,131 @@ python/
 ```
 
 - **HTTP.** Call the Dataverse native API with `urllib.request` rather than
-  depending on `pyDataverse`. The client needs three endpoints: the version
-  file listing, the dataset metadata, and `/api/access/datafile/{id}`.
+  depending on `pyDataverse`. The client needs three endpoints:
+  `/api/datasets/:persistentId/versions/:latest` for metadata, the same path
+  plus `/files` for the listing, and `/api/access/datafile/{id}`. The first two
+  take `?persistentId=doi:<doi>`. Set an explicit timeout on every request (R
+  allows 600 seconds per release file) and stream downloads to a temporary file.
   Request `format=original` only for ingested tabular files, and leave
   `gbrecs` off for real downloads so they keep counting.
 - **One exception class.** `InspercidadosError` for domain errors.
   `TypeError` and `ValueError` cover argument validation. Messages keep the R
   wording so users of both packages see the same text.
-- **Messages.** Informational lines go through `logging` under the
-  `inspercidados` logger. Fallbacks and ambiguous picks use `warnings.warn`.
+- **Messages.** `open_project()` prints. Backup and format fallbacks, ambiguous
+  picks, and empty results use `warnings.warn`. Download progress goes through
+  `logging`, which hides informational lines by default.
 - **Bundled registry.** The build copies `inst/datasets.json` and
   `inst/projects.json` into `src/inspercidados/data/`. The copy is generated,
-  never edited.
+  never edited, and git ignores it. Editable installs run the same hook.
 
-## Choices to resolve before Milestone 1
+## Decisions
 
-Each item lists the recommendation first.
+The maintainer confirmed items 1, 2, and 3 on 2026-12-25, because they are hard
+to undo after a release. The rest are working defaults.
 
-1. **Repository layout.** Recommended: a `python/` folder in this repository,
-   added to `.Rbuildignore` as `^python$`. One repository keeps one registry
-   and lets a registry PR run both test suites. The alternative, a separate
-   repository, needs a sync job for the bundled JSON.
-2. **Distribution name.** Recommended: `inspercidados` on PyPI, if free.
-   Check availability and reserve it on TestPyPI first.
-3. **Data frame library.** Recommended: pandas, because geopandas, the Excel
-   reader, and DuckDB's `.df()` all speak it. Polars would need a separate
-   spatial story.
-4. **RDS files.** Recommended: drop `rds` from the Python preference list and
-   reject `format="rds"` with a message naming the alternatives. Every
-   resource that ships `rds` also ships `parquet`, `tab`, or `csv` today.
-   The alternative is an optional `pyreadr` extra, which cannot read `sf`
-   objects.
-5. **Column types.** Recommended: promise the same columns and row counts as
-   R, not the same dtypes. `readr` guesses dates and `pandas` does not.
-6. **`formats` and `years` columns.** Recommended: keep R's comma-joined
-   strings so docs match. Lists are more Pythonic but break parity tests.
-7. **Citation output.** Recommended: return the string and print nothing.
-   R prints and returns invisibly, which Python cannot mimic without
-   duplicating output in a REPL.
-8. **DOI on lazy relations.** Recommended: return the bare DuckDB relation.
-   R attaches a `doi` attribute; a wrapper class to carry it is not worth the
-   extra API.
-9. **Python floor.** Recommended: Python 3.11 or newer, since 3.10 reaches end
-   of life in October 2026.
-10. **Extras.** Recommended: core depends on pandas only. Extras are
-    `parquet` (pyarrow), `spatial` (geopandas, pyogrio), `excel` (openpyxl),
-    `query` (duckdb, pyarrow), and `all`.
-11. **Build tooling.** Recommended: `uv` with `hatchling`, `ruff`, and
-    `pytest`. Confirm that `hatchling` `force-include` can copy files from
-    `../inst` into both wheel and sdist; otherwise copy them in a pre-build
-    step.
+1. **Repository layout.** A `python/` folder in this repository, listed in
+   `.Rbuildignore` as `^python$`. One repository keeps one registry and lets a
+   registry PR run both test suites. A separate repository would need a sync
+   job for the bundled JSON.
+2. **Distribution.** The name is `inspercidados`, which was free on PyPI and
+   TestPyPI on 2026-12-25. Until the PyPI release, users install with
+   `pip install "inspercidados @ git+https://github.com/inspercidades/inspercidados#subdirectory=python"`.
+3. **Data frame library.** pandas, because geopandas, the Excel reader, and
+   DuckDB's `.df()` all speak it.
+4. **RDS files.** Not supported. Every resource that ships `rds` also ships
+   `parquet`, `tab`, or `csv`. `formats` still lists `rds`, because the file
+   exists. `format="rds"`, or an `.rds` picked in `get_dataverse()`, raises
+   "Python cannot read .rds files" and names the other formats or files.
+5. **Column types.** Promise the same columns and row counts as R. `readr`
+   guesses dates and pandas does not, so dtypes may differ. Text files also lose
+   leading zeros in pandas (`01` becomes `1`), while readr keeps them. This can
+   affect `embarques_mensais`, `linhas_motiva`, and `estacoes_motiva`, which have
+   no parquet. Step 4 compares their values and sets column types if needed.
+6. **`formats` and `years` columns.** Comma-joined strings, as in R.
+7. **Citation output.** Return the string and print nothing.
+8. **DOI on lazy relations.** Return the bare relation. R's `doi` attribute has
+   no counterpart worth a wrapper class.
+9. **Python floor.** 3.11.
+10. **Dependencies.** Core is pandas and pyarrow. With text readers alone, 11
+    of the 35 active resources would be unreadable; with parquet, none are.
+    Extras are `spatial` (geopandas), `excel` (openpyxl), `query` (duckdb),
+    and `all`.
+11. **Build tooling.** `uv`, `hatchling`, `ruff`, `pytest`. A 15-line hatch
+    build hook copies the JSON from `../inst`, or keeps the copy already inside
+    the sdist. `force-include` and symlinks both failed in a trial, because
+    `uv build` builds the wheel from the sdist, where `../inst` does not exist.
+    The hook passed for sdist, wheel, git subdirectory, and editable installs.
+12. **Versions and tags.** Python has its own version and uses `py-v0.1.0` tags.
+    R keeps `v0.7.0`.
 
-## Milestones
+## Delivery plan
 
-Each milestone ends with a merged PR and green CI.
+Each step is one PR with green CI. Steps 0 to 3 do not need Dataverse.
+Live tests for backups pass the `backup` entry to the internal reader directly.
+Through the public functions they would stop using the backup once Dataverse
+returns.
 
-### M0: scaffold and decisions
+### Step 0: fix `query_dataset()` in R
 
-- Resolve the choices above.
-- Create `python/` with `pyproject.toml`, the package skeleton, the bundled
-  registry copy step, ruff, pytest, and a GitHub Actions job for Python 3.11
-  to 3.13 on Linux, macOS, and Windows.
-- Add `^python$` to `.Rbuildignore`.
+- Run `SET enable_geoparquet_conversion=false` in `duckdb_connection()`.
+- Test with a small GeoParquet file whose metadata lacks a version.
+- Add a NEWS line. Spatial parquet files that DuckDB already reads will now
+  return their geometry as WKB bytes instead of a `GEOMETRY` column.
 
-Done when `uv build` produces a wheel that contains both JSON files, and
-`R CMD check` still reports no new notes.
+Done when `query_dataset("areas_coleta_mare")` returns `area` and `geom`. This
+PR is independent of the port and ships first, as 0.7.1.
 
-### M1: registry and discovery
+### Step 1: offline core
 
-- `_registry.py`, `list_datasets()`, `list_resources()`, `list_projects()`,
-  `open_project()`.
+- `python/` scaffold, build hook, `^python$` in `.Rbuildignore`, and a CI job
+  on Linux for the oldest and newest supported Python, plus one on Windows. Add
+  `paths-ignore: python/**` to the R workflows.
+- `_registry.py`, `_resolve.py`, `_select.py`, and `discovery.py`.
+- The registry contract test, which also runs on any PR that touches `inst/`.
 
-Done when every discovery golden test passes offline, and the schema gate
-and remote-to-bundled fallback are covered by tests.
+Done when the discovery golden files match, every case in `test-resolve.R` and
+`test-select-file.R` has a Python counterpart (except those about `rds`), and the wheel holds both JSON
+files.
 
-### M2: resolution and file selection
+### Step 2a: downloads from GitHub
 
-- `resolve_dataset()`, `resolve_resource_name()`, `select_dv_file()`,
-  `format_priority()`, extension detection.
+- `_readers.py` and `get_dataset()` for `release` and `backup` resources.
+- Python counterparts for `test-release.R`.
 
-Done when every case in `tests/testthat/test-resolve.R` and
-`test-select-file.R` has a Python counterpart with the same outcome.
+Done when a live run reads all 21 resources available from GitHub with the same
+column names and row counts as R.
 
-### M3: downloads
+### Step 2b: downloads from Dataverse
 
-- `_dataverse.py`, `_readers.py`, `get_dataverse()`, `get_dataset()` with
-  `docs=True`.
+- `_dataverse.py`, `get_dataverse()`, metadata documentation, and the switch from
+  Dataverse to the backup.
+- Python counterparts for `test-backup.R`.
 
-Done when recorded-response tests pass offline, and the live sweep downloads
-the default resource of every active alias with the same column names and
-row count as R.
+Done when the default suite passes offline against the fixtures. The real server
+is checked in step 4.
 
-### M4: citations
+### Step 3: queries and citations
 
-Done when the three formats match R output byte for byte for recorded
-metadata, including the missing-author and missing-date fallbacks.
+- `query_dataset()` and `cite_dataset()`.
 
-### M5: lazy queries
+Done when `query_dataset()` returns R's row count for the 20 GitHub resources
+that have parquet, and the three citation formats match R byte for byte on
+the same metadata.
 
-Done when `query_dataset("itbi_sp")` filters and aggregates on the live
-server, matches R's row count for one year, and leaves the download count
-unchanged.
+### Step 4: Dataverse verification and release
 
-### M6: documentation and release
+Starts when `/api/info/version` answers 200 again.
 
-- Python README with installation, one example per function, and the
-  `get_script()` mapping line.
-- Release to TestPyPI, then PyPI. Version starts at `0.1.0`, independent of
-  R.
-- Update `AGENTS.md` so a schema bump names the third copy of
-  `REGISTRY_SCHEMA_VERSION`.
+- Record real Insper responses and replace the `demo.dataverse.org` fixtures.
+- Confirm `format=original`, the 404 of a withdrawn deposit, and `gbrecs=true`
+  against the server.
+- Sweep the default resource of every active alias in both languages. Exclude
+  the aliases that `TODO.md` lists as withdrawn.
+- Write the README, publish to TestPyPI and then PyPI as `0.1.0`, and tell
+  `AGENTS.md` about the third copy of `registry_schema_version`.
+
+Done when the sweep matches R and `pip install inspercidados` works in a clean
+environment.
 
 ## Testing strategy
 
@@ -422,22 +509,26 @@ unchanged.
   functions over a fixed argument matrix and writes JSON: `list_datasets()`
   over each filter and `include`, `list_resources()` for every active alias,
   `list_projects()`, `resolve_dataset()` successes and error classes,
-  `select_dv_file()` cases, and the citation formatters. Python tests load
-  the JSON and compare. Regenerate whenever R behavior changes.
-- **Recorded HTTP responses.** Save file listings and metadata for a few
-  deposits (`pemob_anual`, `qualidade_ar_mare`, `itbi_sp`, one secure-room
-  catalog entry) and one release resource (`mortalidade_sp`, a data file and
-  the documentation workbook), and patch the single HTTP function in tests. No network in
-  the default suite.
+  `select_dv_file()` cases with an explicit `prefer`, and the citation
+  formatters, including an accented author. The script reads a small frozen
+  registry kept with the fixtures, so catalog updates never change the golden
+  files. Regenerate them only when R behavior changes.
+- **HTTP fixtures.** Patch the single HTTP function in tests, with no network in
+  the default suite. Insper responses cannot be recorded during the outage, so
+  steps 2b and 3 use responses recorded from `demo.dataverse.org`, which runs the
+  same software. Listings and metadata work there, but file downloads returned
+  404 in a trial, so use small local files for the contents. Step 4 replaces
+  them with Insper responses for `pemob_anual`, `qualidade_ar_mare`, and
+  `iptu_sp`.
 - **Live tests.** Mark with `@pytest.mark.live` and run only when
   `INSPERCIDADOS_LIVE=true`. Port the per-alias sweep in
-  `data-raw/check_all_datasets.R` and run it nightly, not per PR.
+  `data-raw/check_all_datasets.R` and run it by hand before each release.
 - **Registry contract.** A test loads the bundled JSON and checks that every
   `file_pattern` and `documentation_pattern` compiles with Python `re` and
   that `schema_version` is within range. Run it on every PR that touches
   `inst/`, because merging such a PR publishes the registry to Python users
   at once.
-- **Missing extras.** Run the core suite once with only pandas installed to
+- **Missing extras.** Run the core suite once without any extra installed to
   check that preference lists skip formats and errors name the extra.
 
 ## Risks
@@ -449,16 +540,20 @@ unchanged.
   `file_pattern`; Python uses `re`. All current registry patterns compile in
   `re`, but user-supplied `search` patterns may behave differently in edge
   cases. Document it rather than emulate it.
-- **Original-format downloads.** The exact query parameters for ingested
-  `.tab` files must match what R's `dataverse` package sends. Pin this with a
-  live test before M3 closes.
+- **Unverified Dataverse calls.** Everything written against Dataverse before
+  step 4 rests on the API documentation, the source of R's `dataverse`
+  package, and fixtures from another server. Do not publish to PyPI before step 4.
+- **Firewall.** The server or its proxy may treat Python's default user agent
+  differently from R's. Send `inspercidados-python/<version>` and check it in
+  step 4.
 - **Type drift.** pandas and readr infer types differently; see decision 5.
 - **Two clients, one maintainer.** Every R behavior change now needs a Python
   change and a regenerated golden file. Keep the Python surface no larger
   than R's.
 - **Heavy spatial install.** geopandas on Windows can fail without wheels;
   keep it an extra.
-- **Name availability.** The PyPI name may be taken; decide before M6.
+- **Name availability.** The PyPI name is free today and can be taken before
+  step 4.
 - **Moving release copies.** A release asset can be removed or renamed when
   the deposit catches up. The registry then drops the `release` field, so the
   client needs no change, but a stale bundled registry can point at a missing
@@ -472,19 +567,24 @@ The port is done when all of the following hold.
    same name, arguments (keyword-only where R uses `...`), and defaults.
 2. `get_script()`, `browse_project()`, and `live_examples()` are absent, and
    the README maps `get_script()` to `open_project()`.
-3. All golden parity tests pass against the current registry.
+3. All golden parity tests pass, and the contract test passes on the current
+   registry.
 4. Retired aliases raise with `superseded_by` and `reason`; secure-room and
    unpublished aliases raise; non-Insper DOIs raise; all three URL forms
    resolve.
-5. The live sweep downloads every active alias's default resource with the
-   R column names and row counts.
-6. `query_dataset()` works for every parquet resource and uses
+5. The live sweep downloads the default resource of every active alias that has
+   a public deposit, with the R column names and row counts.
+6. `query_dataset()` works for every parquet resource with a public deposit and uses
    `gbrecs=true` on Dataverse URLs.
-7. Release resources download and query without calling Dataverse, carry the
-   `release` attribute, and `docs=True` reads the `Dic. <stem>` sheet.
-8. Citations match R byte for byte in all three formats.
-9. The default test suite runs offline; `pip install inspercidados` with no
+7. Release resources download and query without calling Dataverse. Results of
+   `get_dataset()` carry the `release` attribute, and `docs=True` reads the `Dic. <stem>` sheet.
+8. With Dataverse offline, resources with a `backup` download from GitHub, and
+   those whose backup has parquet can be queried (all but `mortalidade_sp`
+   `distritos`). The others say that Dataverse is not responding. A 404 never
+   triggers the backup.
+9. Citations match R byte for byte in all three formats.
+10. The default test suite runs offline; `pip install inspercidados` with no
    extras imports and lists datasets.
-10. A remote registry with a newer `schema_version` falls back to the bundled
+11. A remote registry with a newer `schema_version` falls back to the bundled
     copy, and `INSPERCIDADOS_REGISTRY=bundled` skips the network.
-11. `R CMD check` and pkgdown output are unchanged by the `python/` folder.
+12. `R CMD check` and pkgdown output are unchanged by the `python/` folder.
