@@ -101,6 +101,8 @@ def select_dv_file(
     first one.
     """
     year = check_year(year)
+    if file_pattern == "":
+        raise ValueError("`file_pattern` must be a single non-empty string or None.")
     if file_pattern is not None:
         file_pattern = compile_pattern(file_pattern, "file_pattern")
     if filename is not None:
@@ -153,7 +155,7 @@ def select_dv_file(
     if len(candidates) == 1:
         return candidates[0]
 
-    for ext in as_list(prefer) or format_priority():
+    for ext in format_priority() if prefer is None else as_list(prefer):
         hits = [name for name in candidates if effective_ext(name) == ext]
         if len(hits) > 1:
             if strict:
