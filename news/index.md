@@ -1,5 +1,13 @@
 # Changelog
 
+## inspercidados 0.7.2
+
+- Fixed `get_dataset(format = "xlsx")` returning empty columns when
+  their text starts after row 1,000. The known cases are `turno_do_dia`
+  and `mes` in `ilhas_calor_mare`, and `mes` in `qualidade_ar_mare`.
+- Changed Excel columns that mix numbers or dates with later text to
+  come back as text. Before, the later text became `NA`.
+
 ## inspercidados 0.7.1
 
 - Fixed

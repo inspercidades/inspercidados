@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">inspercidados</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -42,6 +42,11 @@
       <small>Source: <a href="https://github.com/inspercidades/inspercidados/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.7.2" id="inspercidados-072">inspercidados 0.7.2<a class="anchor" aria-label="anchor" href="#inspercidados-072"></a></h2>
+<ul><li>Fixed <code>get_dataset(format = "xlsx")</code> returning empty columns when their text starts after row 1,000. The known cases are <code>turno_do_dia</code> and <code>mes</code> in <code>ilhas_calor_mare</code>, and <code>mes</code> in <code>qualidade_ar_mare</code>.</li>
+<li>Changed Excel columns that mix numbers or dates with later text to come back as text. Before, the later text became <code>NA</code>.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.7.1" id="inspercidados-071">inspercidados 0.7.1<a class="anchor" aria-label="anchor" href="#inspercidados-071"></a></h2>
 <ul><li>Fixed <code><a href="../reference/query_dataset.html">query_dataset()</a></code> for spatial datasets whose parquet files DuckDB refused to open with “Geoparquet metadata does not have a version”.</li>
