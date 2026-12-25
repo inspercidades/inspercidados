@@ -1,12 +1,35 @@
-# Live tests hit the real Insper Dataverse. Run them only when explicitly
-# enabled by the scheduled live-test workflow or a local developer.
-skip_if_no_dataverse <- function() {
+# Only the scheduled workflow and developers who opt in use the live services.
+skip_if_live_disabled <- function() {
   testthat::skip_on_cran()
   testthat::skip_if(
     !isTRUE(as.logical(Sys.getenv("INSPERCIDADOS_RUN_LIVE", "false"))),
     "INSPERCIDADOS_RUN_LIVE is not set"
   )
-  testthat::skip_if_offline(insper_server())
+  return(invisible(TRUE))
+}
+
+check_live_dataverse <- function() {
+  url <- paste0("https://", insper_server(), "/api/info/version")
+  handle <- curl::new_handle(connecttimeout = 5, timeout = 15)
+  response <- tryCatch(
+    curl::curl_fetch_memory(url, handle = handle),
+    error = function(error) {
+      cli::cli_abort(
+        "Could not reach Insper Dataverse. Live Dataverse tests were not run.",
+        parent = error,
+        call = NULL
+      )
+    }
+  )
+  if (response$status_code != 200L) {
+    cli::cli_abort(
+      c(
+        "Insper Dataverse version probe returned HTTP {response$status_code}.",
+        "i" = "Live Dataverse tests were not run."
+      ),
+      call = NULL
+    )
+  }
   return(invisible(TRUE))
 }
 
