@@ -2,8 +2,8 @@
 
 Internal planning note. This file lives in `data-raw/`, which `.Rbuildignore`
 excludes from the R build and pkgdown never renders. It describes how to build
-a Python client with function parity to the R package at version 0.7.0. No
-Python code exists yet.
+a Python client with function parity to the R package at version 0.7.0. Steps 0,
+1, and 2a of the delivery plan are done.
 
 Every contract below comes from the R sources (`R/*.R`), `NAMESPACE`,
 `inst/datasets.json`, `inst/projects.json`, the test suite, and `AGENTS.md`
@@ -414,9 +414,11 @@ to undo after a release. The rest are working defaults.
    "Python cannot read .rds files" and names the other formats or files.
 5. **Column types.** Promise the same columns and row counts as R. `readr`
    guesses dates and pandas does not, so dtypes may differ. Text files also lose
-   leading zeros in pandas (`01` becomes `1`), while readr keeps them. This can
-   affect `embarques_mensais`, `linhas_motiva`, and `estacoes_motiva`, which have
-   no parquet. Step 4 compares their values and sets column types if needed.
+   leading zeros in pandas (`01` becomes `1`), while readr keeps them. The
+   geometry column of a GeoPackage is `geometry` in geopandas and `geom` in
+   sf. This can affect `embarques_mensais`, `linhas_motiva`, and
+   `estacoes_motiva`, which have no parquet. Step 4 compares their values and
+   sets column types if needed.
 6. **`formats` and `years` columns.** Comma-joined strings, as in R.
 7. **Citation output.** Return the string and print nothing.
 8. **DOI on lazy relations.** Return the bare relation. R's `doi` attribute has
@@ -469,7 +471,10 @@ files.
 - Python counterparts for `test-release.R`.
 
 Done when a live run reads all 21 resources available from GitHub with the same
-column names and row counts as R.
+column names and row counts as R. `tests/test_live.py` runs this comparison.
+
+Until step 2b, `get_dataset()` raises for resources on Dataverse, even those with a
+backup, because it cannot tell whether Dataverse is offline.
 
 ### Step 2b: downloads from Dataverse
 

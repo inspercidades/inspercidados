@@ -2,9 +2,11 @@
 
 from ._registry import InspercidadosError
 from .discovery import list_datasets, list_projects, list_resources, open_project
+from .download import get_dataset
 
 __all__ = [
     "InspercidadosError",
+    "get_dataset",
     "list_datasets",
     "list_projects",
     "list_resources",

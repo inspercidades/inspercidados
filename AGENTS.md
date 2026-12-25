@@ -307,9 +307,14 @@ records what R returns for a frozen registry. When a function that Python also
 has changes behavior in R, rerun `python/tests/fixtures/make_golden.R` and
 update Python in the same PR.
 
+`python/tests/fixtures/live.json` records the columns and row counts R reads from
+every file in the GitHub releases. Rerun `make_live.R` when the registry gets a
+new `release` or `backup` tag, then run the live tests.
+
 ```bash
 cd python
-uv run pytest
+uv run --all-extras pytest
+INSPERCIDADOS_LIVE=true uv run --all-extras pytest tests/test_live.py
 uv run ruff check . && uv run ruff format .
 ```
 

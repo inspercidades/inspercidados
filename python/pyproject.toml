@@ -10,7 +10,12 @@ license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Vinicius Oike" }]
 requires-python = ">=3.11"
-dependencies = ["pandas>=2.2"]
+dependencies = ["pandas>=2.2", "pyarrow>=15"]
+
+[project.optional-dependencies]
+excel = ["openpyxl>=3.1"]
+spatial = ["geopandas>=1.0"]
+all = ["inspercidados[excel,spatial]"]
 
 [project.urls]
 Repository = "https://github.com/inspercidades/inspercidados"
