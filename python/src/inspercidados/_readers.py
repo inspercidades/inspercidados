@@ -1,9 +1,11 @@
 """Read downloaded files into data frames."""
 
 import re
+import warnings
 from importlib.util import find_spec
 
 import pandas as pd
+import pyarrow.parquet as pq
 
 from ._registry import InspercidadosError, quoted
 from ._select import detect_file_type
@@ -11,19 +13,27 @@ from ._select import detect_file_type
 
 def _text(sep, compression=None):
     def read(path):
-        return pd.read_csv(
-            path,
-            sep=sep,
-            compression=compression,
-            # Like readr, only empty cells and NA are missing.
-            keep_default_na=False,
-            na_values=["", "NA"],
-            low_memory=False,
-            # Otherwise rows that end in a delimiter shift every column.
-            index_col=False,
-        )
+        with warnings.catch_warnings():
+            # pandas only warns when it drops values from rows longer than the header.
+            warnings.simplefilter("error", pd.errors.ParserWarning)
+            return pd.read_csv(
+                path,
+                sep=sep,
+                compression=compression,
+                # Like readr, only empty cells and NA are missing.
+                keep_default_na=False,
+                na_values=["", "NA"],
+                low_memory=False,
+                # Otherwise rows that end in a delimiter shift every column.
+                index_col=False,
+            )
 
     return read
+
+
+def _parquet(path):
+    # pandas.read_parquet() turns dates into Python objects without `.dt`.
+    return pq.read_table(path).to_pandas(date_as_object=False)
 
 
 def _excel(path, sheet=0):
@@ -47,7 +57,7 @@ _READERS = {
     "tab": (None, _text("\t")),
     "csv_gz": (None, _text(",", "gzip")),
     "tab_gz": (None, _text("\t", "gzip")),
-    "parquet": (None, pd.read_parquet),
+    "parquet": (None, _parquet),
     "geojson": ("geopandas", _spatial),
     "gpkg": ("geopandas", _spatial),
     "xlsx": ("openpyxl", _excel),

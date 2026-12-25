@@ -62,6 +62,20 @@ def registry_entry(x):
     return read_registry().get(x) if isinstance(x, str) else None
 
 
+def find_resource(function, dataset, resource):
+    """DOI, name, and registry fields of a resource, for the function named."""
+    entry = registry_entry(dataset)
+    if entry is None:
+        raise InspercidadosError(
+            f'{function}() requires a registered dataset alias, not "{dataset}".\n'
+            "Run list_datasets() to see available aliases.\n"
+            "Use get_dataverse() for a DOI or a URL."
+        )
+    doi = resolve_dataset(dataset)
+    name = resolve_resource_name(entry, dataset, resource)
+    return doi, name, entry["resources"][name]
+
+
 def resolve_resource_name(entry, dataset, resource=None):
     resources = entry["resources"]
     if resource is not None:

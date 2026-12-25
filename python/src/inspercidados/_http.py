@@ -22,10 +22,11 @@ def open_url(url, timeout=60):
         raise
 
 
-def download(url, path):
+def download(url, path, size=None):
+    """Save `url` to `path`. `size` is the expected number of bytes, if known."""
     with open_url(url) as response, path.open("wb") as file:
         shutil.copyfileobj(response, file)
-        expected = response.headers.get("Content-Length")
+        expected = size or response.headers.get("Content-Length")
     # Python does not complain when the connection closes early.
     if expected is not None and path.stat().st_size != int(expected):
         raise OSError(f"got {path.stat().st_size} of {expected} bytes")

@@ -1,3 +1,4 @@
+import datetime
 import gzip
 import logging
 import sys
@@ -103,7 +104,12 @@ def test_one_file_with_special_characters(github):
         ({"dataset": None}, InspercidadosError, "requires a registered"),
         ({"dataset": "velho"}, InspercidadosError, 'Use "exemplo" instead'),
         ({"resource": "nada"}, InspercidadosError, "Available resources"),
+        ({"dataset": "exempo"}, InspercidadosError, '"exempo".*\n.*list_datasets'),
+        ({"dataset": DOI}, InspercidadosError, r"get_dataverse\(\)"),
         ({"year": 2018}, InspercidadosError, '"2018"'),
+        # Part of a year would match every file.
+        ({"year": 20}, ValueError, "four digits"),
+        ({"year": "19"}, ValueError, "four digits"),
         ({"year": [2019]}, TypeError, "`year`"),
         ({"format": "csv"}, InspercidadosError, "Multiple files remain"),
         ({"format": "gpkg"}, InspercidadosError, '"csv", "parquet", "xlsx"'),
@@ -245,6 +251,22 @@ def test_trailing_delimiters_do_not_shift_columns(tmp_path):
     path = tmp_path / "a.csv"
     path.write_text("a,b\n1,2,\n3,4,\n")
     assert reader_for("a.csv")(path).to_dict("list") == {"a": [1, 3], "b": [2, 4]}
+
+
+def test_parquet_dates_are_datetimes(tmp_path):
+    path = tmp_path / "a.parquet"
+    days = [datetime.date(2020, 1, 31), None]
+    pd.DataFrame({"dia": days}).to_parquet(path)
+    out = reader_for("a.parquet")(path)
+    assert out["dia"].dt.year[0] == 2020
+    assert out["dia"].isna().tolist() == [False, True]
+
+
+def test_rows_longer_than_the_header_fail(tmp_path):
+    path = tmp_path / "a.csv"
+    path.write_text("a,b\n1,2,3\n4,5,6\n")
+    with pytest.raises(pd.errors.ParserWarning, match="loss of data"):
+        reader_for("a.csv")(path)
 
 
 def test_excel_keeps_cell_types(tmp_path):

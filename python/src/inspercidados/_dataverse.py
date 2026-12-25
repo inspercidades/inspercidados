@@ -24,11 +24,15 @@ class RequestError(InspercidadosError):
 
 class DataverseFile(NamedTuple):
     label: str
+    folder: str
     id: int
     # Name of the uploaded file. Dataverse turns an uploaded table into a .tab
     # file and keeps the upload, so "dados.tab" may have been "dados.xlsx".
     uploaded: str
+    # Whether the upload is known to differ from the listed file.
     converted: bool
+    # Bytes to expect, or None when Dataverse does not say.
+    size: int | None
 
 
 def list_files(doi):
@@ -36,9 +40,21 @@ def list_files(doi):
     for item in _get_json(doi, "/files"):
         file = item["dataFile"]
         uploaded = file.get("originalFileName")
-        converted = bool(uploaded or file.get("originalFileFormat"))
-        label = item["label"]
-        files.append(DataverseFile(label, file["id"], uploaded or label, converted))
+        if uploaded:
+            size = file.get("originalFileSize")
+        else:
+            # The listed size of a converted file leaves out its header line.
+            size = None if file.get("originalFileFormat") else file.get("filesize")
+        files.append(
+            DataverseFile(
+                label=item["label"],
+                folder=item.get("directoryLabel") or "",
+                id=file["id"],
+                uploaded=uploaded or item["label"],
+                converted=bool(uploaded),
+                size=size,
+            )
+        )
     return files
 
 
@@ -52,7 +68,7 @@ def read_file(file, read):
     with tempfile.TemporaryDirectory() as folder:
         path = Path(folder, "file" + Path(file.uploaded).suffix)
         try:
-            download(url, path)
+            download(url, path, file.size)
         except REQUEST_ERRORS as error:
             raise _request_error(
                 f"Could not download {quoted(file.label)}", error
@@ -93,18 +109,19 @@ def server_online():
 def with_backup(read, definition, doi):
     """Return `read(release)`, or `read(backup)` when Dataverse is offline.
 
-    `read` gets None to read from Dataverse. A 404 always passes through, so a
-    withdrawn deposit is never served from its backup.
+    `read` gets None to read from Dataverse. A 401 or 404 always passes through,
+    so a withdrawn deposit is never served from its backup.
     """
     try:
         return read(definition.get("release"))
     except RequestError as error:
-        if error.status == 404 or server_online():
+        if error.status in (401, 404) or server_online():
             raise
         if not definition.get("backup"):
             raise InspercidadosError(
                 "Insper Dataverse is not responding.\n"
-                f"{quoted(doi)} has no backup copy. Try again later."
+                f"{quoted(doi)} has no backup copy.\n"
+                "Check your internet connection, or try again later."
             ) from error
     warnings.warn(
         "Insper Dataverse is not responding. Using the backup copy.", stacklevel=3

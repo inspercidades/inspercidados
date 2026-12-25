@@ -79,6 +79,14 @@ def test_one_year(name, year):
     assert rows(query_dataset("exemplo", resource=name, year=year)) == [(3,)]
 
 
+def test_same_name_in_two_folders(server):
+    server.listing = [
+        {"label": YEARS[0], "directoryLabel": x, "dataFile": {"id": i}}
+        for i, x in enumerate("ab")
+    ]
+    assert rows(query_dataset("exemplo")) == [(1,), (2,), (3,)]
+
+
 def test_release_files_do_not_need_dataverse(server):
     assert len(rows(query_dataset("exemplo", resource="tabela"))) == 3
     assert server.urls == []

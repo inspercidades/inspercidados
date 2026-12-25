@@ -45,7 +45,7 @@ pontos = ic.get_dataset("qualidade_ar_mare", resource="pontos", format="gpkg")
 pemob = ic.get_dataset("pemob_anual", year=2023)
 ```
 
-Set `docs=True` to also get the documentation. It is the dictionary workbook when the dataset has one, and the Dataverse metadata otherwise.
+Set `docs=True` to also get the documentation. It is the dictionary workbook when the dataset has one, and the Dataverse metadata otherwise. A dataset read from GitHub without a workbook has `None`.
 
 ```python
 out = ic.get_dataset("mortalidade_sp", resource="recorte_2019", docs=True)
@@ -70,7 +70,19 @@ sinistros = ic.query_dataset("sinistros_sp")
 sinistros.query("t", "SELECT count(*) AS n FROM t").df()
 ```
 
-Geometry columns come back as WKB bytes. Convert them with geopandas, and set the coordinate reference system yourself.
+Two queries can be joined, because they share one connection. Refer to the second one by the name of its variable.
+
+```python
+idades = ic.query_dataset("mortalidade_sp", resource="recorte_2019")
+total = ic.query_dataset("mortalidade_sp", resource="recorte_2019_geral")
+sql = """
+  SELECT ds_nome, sex, illness, idades.age_group, idades.obitos, total.obitos AS total
+  FROM idades JOIN total USING (ds_nome, sex, illness)
+"""
+idades.query("idades", sql).df()
+```
+
+Geometry columns come back as WKB bytes, called `geom` or `geometry` depending on the dataset. Convert them with geopandas, and set the coordinate reference system yourself.
 
 ```python
 import geopandas

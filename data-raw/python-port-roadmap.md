@@ -220,7 +220,7 @@ not use it.
 1. Read from the resource's own source, which is Dataverse unless `release` is
    set.
 2. On a failed request, re-raise when the resource has a `release`, when the
-   response was a 404, or when `/api/info/version` answers 200 within 5
+   response was a 404 (Python also counts a 401), or when `/api/info/version` answers 200 within 5
    seconds. A withdrawn deposit must never be served from its backup.
 3. Otherwise read from `backup` through the release code path, after a warning
    saying that Dataverse is not responding. Without a `backup`, raise
@@ -309,8 +309,9 @@ A `.tab` label does not guarantee tab-separated text. Dataverse renames any
 ingested table to `.tab`, so an uploaded workbook is listed as
 `Documentacao.tab` with `originalFileName` set to the `.xlsx`. The file listing
 carries `originalFileFormat` and `originalFileName` for ingested files only.
-Use their presence to decide whether to send `format=original`, and use the
-original name's extension to choose the reader. This differs from R on purpose,
+Use the presence of `originalFileName` to decide whether to send
+`format=original`, and use its extension to choose the reader. Without a name, the
+converted `.tab` is downloaded. This differs from R on purpose,
 since R always reads a `.tab` as tab-separated.
 
 ### Lazy queries
@@ -503,6 +504,8 @@ HTTP 403 from Insper Dataverse (issue #31), so run the live checks from a machin
 with access.
 
 - Record real Insper responses and replace the `demo.dataverse.org` fixtures.
+- Check that the sizes in the file listing match the downloads, since a mismatch
+  raises, and look for converted files without `originalFileName`.
 - Confirm `format=original`, the 404 of a withdrawn deposit, and `gbrecs=true`
   against the server.
 - Sweep the default resource of every active alias in both languages. Exclude

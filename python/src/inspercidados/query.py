@@ -7,7 +7,7 @@ from functools import cache
 from ._dataverse import RequestError, file_url, list_files, with_backup
 from ._registry import InspercidadosError, as_list, quoted
 from ._release import release_url
-from ._resolve import registry_entry, resolve_dataset, resolve_resource_name
+from ._resolve import find_resource
 from ._select import check_year, effective_ext
 
 _log = logging.getLogger("inspercidados")
@@ -37,7 +37,9 @@ def query_dataset(dataset, *, resource=None, year=None):
     -------
     duckdb.DuckDBPyRelation
         Turn it into a data frame with ``.df()``, or query it with SQL through
-        ``.query(name, sql)``. Geometry columns hold WKB bytes.
+        ``.query(name, sql)``. Geometry columns hold WKB bytes. All relations share
+        one DuckDB connection, so they can be joined, but not used from several
+        threads at once.
 
     Examples
     --------
@@ -51,15 +53,7 @@ def query_dataset(dataset, *, resource=None, year=None):
             "query_dataset() needs duckdb.\nInstall it with: pip install duckdb"
         ) from None
 
-    entry = registry_entry(dataset)
-    if entry is None:
-        raise InspercidadosError(
-            "query_dataset() requires a registered dataset alias.\n"
-            "Run list_datasets() to see available aliases."
-        )
-    doi = resolve_dataset(dataset)
-    resource = resolve_resource_name(entry, dataset, resource)
-    definition = entry["resources"][resource]
+    doi, resource, definition = find_resource("query_dataset", dataset, resource)
     year = check_year(year)
     if "parquet" not in as_list(definition["formats"]):
         raise InspercidadosError(
@@ -77,32 +71,31 @@ def _open_parquet(definition, doi, release, year):
 
     if release:
         _log.info("Reading from GitHub release %s", release["tag"])
-        urls = {name: release_url(release, name) for name in as_list(release["files"])}
+        files = [(x, release_url(release, x)) for x in as_list(release["files"])]
     else:
         _log.info("Fetching file list for %s", doi)
         # gbrecs=true keeps queries out of the download counts.
-        urls = {x.label: file_url(x) + "?gbrecs=true" for x in list_files(doi)}
+        files = [(x.label, file_url(x) + "?gbrecs=true") for x in list_files(doi)]
 
-    names = [
-        name
-        for name in urls
+    found = [
+        (name, url)
+        for name, url in files
         if re.search(definition["file_pattern"], name)
         and effective_ext(name) in ("parquet", "pq")
         and (year is None or year in name)
     ]
-    if not names:
+    if not found:
         raise InspercidadosError(
             "No parquet file matched this resource"
             + (f" and `year` {quoted(year)}" if year else "")
-            + f".\nFiles present: {quoted(urls)}"
+            + f".\nFiles present: {quoted([name for name, _ in files])}"
         )
 
     try:
-        return _connection().read_parquet(
-            [urls[name] for name in names], union_by_name=True
-        )
+        return _connection().read_parquet([url for _, url in found], union_by_name=True)
     # A failed request. HTTPException is one of these and carries the status.
     except duckdb.IOException as error:
+        names = [name for name, _ in found]
         source = f"release {quoted(release['tag'])}" if release else "Insper Dataverse"
         message = f"Could not open {quoted(names)} from {source}: {error}"
         if release:
