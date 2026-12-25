@@ -414,11 +414,11 @@ to undo after a release. The rest are working defaults.
    "Python cannot read .rds files" and names the other formats or files.
 5. **Column types.** Promise the same columns and row counts as R. `readr`
    guesses dates and pandas does not, so dtypes may differ. Text files also lose
-   leading zeros in pandas (`01` becomes `1`), while readr keeps them. The
-   geometry column of a GeoPackage is `geometry` in geopandas and `geom` in
-   sf. This can affect `embarques_mensais`, `linhas_motiva`, and
-   `estacoes_motiva`, which have no parquet. Step 4 compares their values and
-   sets column types if needed.
+   leading zeros in pandas (`01` becomes `1`), while readr keeps them. This
+   can affect `embarques_mensais`, `linhas_motiva`, and `estacoes_motiva`,
+   which have no parquet. Step 4 compares their values and sets column types
+   if needed. The geometry column of a GeoPackage is `geometry` in geopandas
+   and `geom` in sf.
 6. **`formats` and `years` columns.** Comma-joined strings, as in R.
 7. **Citation output.** Return the string and print nothing.
 8. **DOI on lazy relations.** Return the bare relation. R's `doi` attribute has
