@@ -40,6 +40,11 @@ Resources temporarily served from a GitHub release (see \code{\link[=get_dataset
 are read from the release instead of Dataverse. Datasets with a backup copy
 are read from the backup when Dataverse is offline.
 
+Geometry columns of spatial datasets come back as raw WKB bytes. After
+\code{\link[dplyr:compute]{dplyr::collect()}}, convert them with \code{sf::st_as_sfc()}, as in the example
+below, and set the coordinate reference system yourself. \code{\link[=get_dataset]{get_dataset()}}
+returns an \code{sf} object directly.
+
 DuckDB loads \code{httpfs} from its shared extension cache or installs it on the
 first call. The cache is stored under \verb{~/.duckdb}.
 }
@@ -52,6 +57,13 @@ itbi |>
   dplyr::count(ano = dplyr::sql("year(data_de_transacao)")) |>
   dplyr::arrange(ano) |>
   dplyr::collect()
+\dontshow{\}) # examplesIf}
+\dontshow{if (live_examples() && rlang::is_installed(c("dbplyr","duckdb","sf"))) withAutoprint(\{ # examplesIf}
+# Geometry arrives as WKB bytes; convert it to sf after collecting
+areas <- query_dataset("areas_coleta_mare") |>
+  dplyr::collect()
+areas$geom <- sf::st_as_sfc(structure(areas$geom, class = "WKB"), crs = 4674)
+areas <- sf::st_as_sf(areas)
 \dontshow{\}) # examplesIf}
 }
 \seealso{

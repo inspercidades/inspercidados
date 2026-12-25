@@ -15,6 +15,11 @@
 #' are read from the release instead of Dataverse. Datasets with a backup copy
 #' are read from the backup when Dataverse is offline.
 #'
+#' Geometry columns of spatial datasets come back as raw WKB bytes. After
+#' [dplyr::collect()], convert them with `sf::st_as_sfc()`, as in the example
+#' below, and set the coordinate reference system yourself. [get_dataset()]
+#' returns an `sf` object directly.
+#'
 #' DuckDB loads `httpfs` from its shared extension cache or installs it on the
 #' first call. The cache is stored under `~/.duckdb`.
 #'
@@ -36,6 +41,13 @@
 #'   dplyr::count(ano = dplyr::sql("year(data_de_transacao)")) |>
 #'   dplyr::arrange(ano) |>
 #'   dplyr::collect()
+#'
+#' @examplesIf live_examples() && rlang::is_installed(c("dbplyr","duckdb","sf"))
+#' # Geometry arrives as WKB bytes; convert it to sf after collecting
+#' areas <- query_dataset("areas_coleta_mare") |>
+#'   dplyr::collect()
+#' areas$geom <- sf::st_as_sfc(structure(areas$geom, class = "WKB"), crs = 4674)
+#' areas <- sf::st_as_sf(areas)
 query_dataset <- function(dataset, ..., resource = NULL, year = NULL) {
   rlang::check_dots_empty()
   rlang::check_installed(

@@ -128,7 +128,8 @@ test_that("duckdb_connection() loads a cached extension first", {
   )
 
   expect_identical(duckdb_connection(), "connection")
-  expect_identical(statements, "LOAD httpfs")
+  expect_identical(statements[[1]], "LOAD httpfs")
+  expect_false("INSTALL httpfs" %in% statements)
 })
 
 test_that("duckdb_connection() closes a failed connection", {
@@ -162,4 +163,68 @@ test_that("duckdb_connection() closes a failed connection", {
   expect_identical(statements, c("LOAD httpfs", "INSTALL httpfs"))
   expect_true(disconnected)
   expect_null(.duckdb_cache$con)
+})
+
+# Some deposited files were written without the version field that GeoParquet
+# requires, and DuckDB refuses to open them by default.
+test_that("query_dataset() reads GeoParquet files without a version", {
+  skip_if_not_installed("duckdb", "1.5.5")
+  skip_if_not_installed("dbplyr")
+  skip_if_not_installed("arrow")
+
+  path <- withr::local_tempfile(fileext = ".parquet")
+  point <- as.raw(c(1, 1, rep(0, 19)))
+  table <- arrow::arrow_table(
+    id = 1L,
+    geom = arrow::Array$create(list(point), type = arrow::binary())
+  )
+  table$metadata$geo <- paste0(
+    '{"primary_column":"geom","columns":',
+    '{"geom":{"encoding":"WKB","geometry_types":["Point"]}}}'
+  )
+  arrow::write_parquet(table, path)
+
+  old <- .duckdb_cache$con
+  .duckdb_cache$con <- NULL
+  withr::defer({
+    DBI::dbDisconnect(.duckdb_cache$con, shutdown = TRUE)
+    .duckdb_cache$con <- old
+  })
+  # A real connection that skips the httpfs download and ~/.duckdb.
+  real_duckdb <- duckdb::duckdb
+  real_execute <- DBI::dbExecute
+  local_mocked_bindings(
+    duckdb = function(...) real_duckdb(shared_home = FALSE),
+    .package = "duckdb"
+  )
+  local_mocked_bindings(
+    dbExecute = function(conn, statement) {
+      if (grepl("httpfs", statement)) {
+        return(0L)
+      }
+      return(real_execute(conn, statement))
+    },
+    .package = "DBI"
+  )
+  local_mocked_bindings(
+    registry_entry = function(...) {
+      return(list(
+        status = "active",
+        resources = list(
+          dados = list(
+            file_pattern = "^dados[.]",
+            formats = list("parquet"),
+            release = list(repo = "a/b", tag = "t", files = "dados.parquet")
+          )
+        )
+      ))
+    },
+    resolve_dataset = function(...) "10.60873/FK2/EXAMPLE",
+    release_url = function(...) path
+  )
+
+  out <- dplyr::collect(suppressMessages(query_dataset("example")))
+
+  expect_equal(out$id, 1L)
+  expect_equal(out$geom[[1]], point)
 })
