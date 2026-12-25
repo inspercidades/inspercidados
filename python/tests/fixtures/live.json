@@ -1,0 +1,1495 @@
+[
+  {
+    "alias": "iptu_verticalizacao_sp",
+    "resource": "dados",
+    "source": "backup",
+    "file": "densidade_populacional.geojson",
+    "columns": [
+      "unidades",
+      "area_ocupada",
+      "area_construida",
+      "area_terreno",
+      "cota_parte",
+      "cota_parte_inversa",
+      "CA",
+      "verticalizacao",
+      "populacao",
+      "area",
+      "domicilios",
+      "domicilios_ocupados",
+      "espectro_irregularidade",
+      "densidade_residencial",
+      "densidade_total",
+      "geometry"
+    ],
+    "rows": 1255
+  },
+  {
+    "alias": "iptu_verticalizacao_sp",
+    "resource": "dados",
+    "source": "backup",
+    "file": "densidade_populacional.gpkg",
+    "columns": [
+      "unidades",
+      "area_ocupada",
+      "area_construida",
+      "area_terreno",
+      "cota_parte",
+      "cota_parte_inversa",
+      "CA",
+      "verticalizacao",
+      "populacao",
+      "area",
+      "domicilios",
+      "domicilios_ocupados",
+      "espectro_irregularidade",
+      "densidade_residencial",
+      "densidade_total",
+      "geom"
+    ],
+    "rows": 1255
+  },
+  {
+    "alias": "iptu_verticalizacao_sp",
+    "resource": "dados",
+    "source": "backup",
+    "file": "densidade_populacional.parquet",
+    "columns": [
+      "unidades",
+      "area_ocupada",
+      "area_construida",
+      "area_terreno",
+      "cota_parte",
+      "cota_parte_inversa",
+      "CA",
+      "verticalizacao",
+      "populacao",
+      "area",
+      "domicilios",
+      "domicilios_ocupados",
+      "espectro_irregularidade",
+      "densidade_residencial",
+      "densidade_total",
+      "geometry"
+    ],
+    "rows": 1255
+  },
+  {
+    "alias": "densidade_imoveis_sp",
+    "resource": "dados",
+    "source": "backup",
+    "file": "iptu_censo.geojson",
+    "columns": [
+      "id_setor_censitario",
+      "populacao",
+      "area_setor",
+      "domicilios",
+      "domicilios_ocupados",
+      "unidades",
+      "area_terreno",
+      "area_construida",
+      "area_ocupada",
+      "densidade",
+      "cota_parte",
+      "CA",
+      "verticalizacao",
+      "espectro_irregularidade",
+      "code_district",
+      "geometry"
+    ],
+    "rows": 27592
+  },
+  {
+    "alias": "densidade_imoveis_sp",
+    "resource": "dados",
+    "source": "backup",
+    "file": "iptu_censo.gpkg",
+    "columns": [
+      "id_setor_censitario",
+      "populacao",
+      "area_setor",
+      "domicilios",
+      "domicilios_ocupados",
+      "unidades",
+      "area_terreno",
+      "area_construida",
+      "area_ocupada",
+      "densidade",
+      "cota_parte",
+      "CA",
+      "verticalizacao",
+      "espectro_irregularidade",
+      "code_district",
+      "geom"
+    ],
+    "rows": 27592
+  },
+  {
+    "alias": "densidade_imoveis_sp",
+    "resource": "dados",
+    "source": "backup",
+    "file": "iptu_censo.parquet",
+    "columns": [
+      "id_setor_censitario",
+      "populacao",
+      "area_setor",
+      "domicilios",
+      "domicilios_ocupados",
+      "unidades",
+      "area_terreno",
+      "area_construida",
+      "area_ocupada",
+      "densidade",
+      "cota_parte",
+      "CA",
+      "verticalizacao",
+      "espectro_irregularidade",
+      "code_district",
+      "geometry"
+    ],
+    "rows": 27592
+  },
+  {
+    "alias": "mortalidade_sp",
+    "resource": "distritos",
+    "source": "backup",
+    "file": "distritos_sp.geojson",
+    "columns": [
+      "distrito",
+      "code_district",
+      "name_district",
+      "name_muni",
+      "geometry"
+    ],
+    "rows": 96
+  },
+  {
+    "alias": "mortalidade_sp",
+    "resource": "serie_temporal",
+    "source": "release",
+    "file": "serie_temporal_distrito__time_series.csv",
+    "columns": [
+      "distrito",
+      "ds_nome",
+      "nome_tabnet",
+      "ano",
+      "obitos",
+      "expected",
+      "TMP",
+      "risco_relativo",
+      "geoses",
+      "cumpr_2021",
+      "gasto_pc",
+      "illness",
+      "sex",
+      "age_group"
+    ],
+    "rows": 23040,
+    "docs": {
+      "columns": [
+        "Nome da Coluna",
+        "Tipo da Coluna",
+        "Valores",
+        "Descrição",
+        "Percentual de Obs. Ausentes",
+        "Percentual de Preenchimento"
+      ],
+      "rows": 14
+    }
+  },
+  {
+    "alias": "mortalidade_sp",
+    "resource": "serie_temporal",
+    "source": "release",
+    "file": "serie_temporal_distrito__time_series.parquet",
+    "columns": [
+      "distrito",
+      "ds_nome",
+      "nome_tabnet",
+      "ano",
+      "obitos",
+      "expected",
+      "TMP",
+      "risco_relativo",
+      "geoses",
+      "cumpr_2021",
+      "gasto_pc",
+      "illness",
+      "sex",
+      "age_group"
+    ],
+    "rows": 23040,
+    "docs": {
+      "columns": [
+        "Nome da Coluna",
+        "Tipo da Coluna",
+        "Valores",
+        "Descrição",
+        "Percentual de Obs. Ausentes",
+        "Percentual de Preenchimento"
+      ],
+      "rows": 14
+    }
+  },
+  {
+    "alias": "mortalidade_sp",
+    "resource": "serie_temporal",
+    "source": "release",
+    "file": "serie_temporal_distrito__time_series.xlsx",
+    "columns": [
+      "distrito",
+      "ds_nome",
+      "nome_tabnet",
+      "ano",
+      "obitos",
+      "expected",
+      "TMP",
+      "risco_relativo",
+      "geoses",
+      "cumpr_2021",
+      "gasto_pc",
+      "illness",
+      "sex",
+      "age_group"
+    ],
+    "rows": 23040,
+    "docs": {
+      "columns": [
+        "Nome da Coluna",
+        "Tipo da Coluna",
+        "Valores",
+        "Descrição",
+        "Percentual de Obs. Ausentes",
+        "Percentual de Preenchimento"
+      ],
+      "rows": 14
+    }
+  },
+  {
+    "alias": "mortalidade_sp",
+    "resource": "serie_temporal_geral",
+    "source": "release",
+    "file": "serie_temporal_distrito__geral_time_series.csv",
+    "columns": [
+      "distrito",
+      "ds_nome",
+      "nome_tabnet",
+      "ano",
+      "obitos",
+      "expected",
+      "TMP",
+      "risco_relativo",
+      "geoses",
+      "cumpr_2021",
+      "gasto_pc",
+      "illness",
+      "sex",
+      "age_group"
+    ],
+    "rows": 6720,
+    "docs": {
+      "columns": [
+        "Nome da Coluna",
+        "Tipo da Coluna",
+        "Valores",
+        "Descrição",
+        "Percentual de Obs. Ausentes",
+        "Percentual de Preenchimento"
+      ],
+      "rows": 14
+    }
+  },
+  {
+    "alias": "mortalidade_sp",
+    "resource": "serie_temporal_geral",
+    "source": "release",
+    "file": "serie_temporal_distrito__geral_time_series.parquet",
+    "columns": [
+      "distrito",
+      "ds_nome",
+      "nome_tabnet",
+      "ano",
+      "obitos",
+      "expected",
+      "TMP",
+      "risco_relativo",
+      "geoses",
+      "cumpr_2021",
+      "gasto_pc",
+      "illness",
+      "sex",
+      "age_group"
+    ],
+    "rows": 6720,
+    "docs": {
+      "columns": [
+        "Nome da Coluna",
+        "Tipo da Coluna",
+        "Valores",
+        "Descrição",
+        "Percentual de Obs. Ausentes",
+        "Percentual de Preenchimento"
+      ],
+      "rows": 14
+    }
+  },
+  {
+    "alias": "mortalidade_sp",
+    "resource": "serie_temporal_geral",
+    "source": "release",
+    "file": "serie_temporal_distrito__geral_time_series.xlsx",
+    "columns": [
+      "distrito",
+      "ds_nome",
+      "nome_tabnet",
+      "ano",
+      "obitos",
+      "expected",
+      "TMP",
+      "risco_relativo",
+      "geoses",
+      "cumpr_2021",
+      "gasto_pc",
+      "illness",
+      "sex",
+      "age_group"
+    ],
+    "rows": 6720,
+    "docs": {
+      "columns": [
+        "Nome da Coluna",
+        "Tipo da Coluna",
+        "Valores",
+        "Descrição",
+        "Percentual de Obs. Ausentes",
+        "Percentual de Preenchimento"
+      ],
+      "rows": 14
+    }
+  },
+  {
+    "alias": "mortalidade_sp",
+    "resource": "recorte_2019",
+    "source": "release",
+    "file": "recorte_2019__2019.csv",
+    "columns": [
+      "distrito",
+      "ds_nome",
+      "nome_tabnet",
+      "obitos",
+      "geoses",
+      "cumpr_2021",
+      "gasto_pc",
+      "expected",
+      "TMP",
+      "risk.2019",
+      "pep.2019",
+      "illness",
+      "sex",
+      "age_group"
+    ],
+    "rows": 2304,
+    "docs": {
+      "columns": [
+        "Nome da Coluna",
+        "Tipo da Coluna",
+        "Valores",
+        "Descrição",
+        "Percentual de Obs. Ausentes",
+        "Percentual de Preenchimento"
+      ],
+      "rows": 14
+    }
+  },
+  {
+    "alias": "mortalidade_sp",
+    "resource": "recorte_2019",
+    "source": "release",
+    "file": "recorte_2019__2019.parquet",
+    "columns": [
+      "distrito",
+      "ds_nome",
+      "nome_tabnet",
+      "obitos",
+      "geoses",
+      "cumpr_2021",
+      "gasto_pc",
+      "expected",
+      "TMP",
+      "risk.2019",
+      "pep.2019",
+      "illness",
+      "sex",
+      "age_group"
+    ],
+    "rows": 2304,
+    "docs": {
+      "columns": [
+        "Nome da Coluna",
+        "Tipo da Coluna",
+        "Valores",
+        "Descrição",
+        "Percentual de Obs. Ausentes",
+        "Percentual de Preenchimento"
+      ],
+      "rows": 14
+    }
+  },
+  {
+    "alias": "mortalidade_sp",
+    "resource": "recorte_2019",
+    "source": "release",
+    "file": "recorte_2019__2019.xlsx",
+    "columns": [
+      "distrito",
+      "ds_nome",
+      "nome_tabnet",
+      "obitos",
+      "geoses",
+      "cumpr_2021",
+      "gasto_pc",
+      "expected",
+      "TMP",
+      "risk.2019",
+      "pep.2019",
+      "illness",
+      "sex",
+      "age_group"
+    ],
+    "rows": 2304,
+    "docs": {
+      "columns": [
+        "Nome da Coluna",
+        "Tipo da Coluna",
+        "Valores",
+        "Descrição",
+        "Percentual de Obs. Ausentes",
+        "Percentual de Preenchimento"
+      ],
+      "rows": 14
+    }
+  },
+  {
+    "alias": "mortalidade_sp",
+    "resource": "recorte_2019_geral",
+    "source": "release",
+    "file": "recorte_2019__geral_2019.csv",
+    "columns": [
+      "distrito",
+      "ds_nome",
+      "nome_tabnet",
+      "obitos",
+      "geoses",
+      "cumpr_2021",
+      "gasto_pc",
+      "expected",
+      "TMP",
+      "risk.2019",
+      "pep.2019",
+      "illness",
+      "sex",
+      "age_group"
+    ],
+    "rows": 672,
+    "docs": {
+      "columns": [
+        "Nome da Coluna",
+        "Tipo da Coluna",
+        "Valores",
+        "Descrição",
+        "Percentual de Obs. Ausentes",
+        "Percentual de Preenchimento"
+      ],
+      "rows": 14
+    }
+  },
+  {
+    "alias": "mortalidade_sp",
+    "resource": "recorte_2019_geral",
+    "source": "release",
+    "file": "recorte_2019__geral_2019.parquet",
+    "columns": [
+      "distrito",
+      "ds_nome",
+      "nome_tabnet",
+      "obitos",
+      "geoses",
+      "cumpr_2021",
+      "gasto_pc",
+      "expected",
+      "TMP",
+      "risk.2019",
+      "pep.2019",
+      "illness",
+      "sex",
+      "age_group"
+    ],
+    "rows": 672,
+    "docs": {
+      "columns": [
+        "Nome da Coluna",
+        "Tipo da Coluna",
+        "Valores",
+        "Descrição",
+        "Percentual de Obs. Ausentes",
+        "Percentual de Preenchimento"
+      ],
+      "rows": 14
+    }
+  },
+  {
+    "alias": "mortalidade_sp",
+    "resource": "recorte_2019_geral",
+    "source": "release",
+    "file": "recorte_2019__geral_2019.xlsx",
+    "columns": [
+      "distrito",
+      "ds_nome",
+      "nome_tabnet",
+      "obitos",
+      "geoses",
+      "cumpr_2021",
+      "gasto_pc",
+      "expected",
+      "TMP",
+      "risk.2019",
+      "pep.2019",
+      "illness",
+      "sex",
+      "age_group"
+    ],
+    "rows": 672,
+    "docs": {
+      "columns": [
+        "Nome da Coluna",
+        "Tipo da Coluna",
+        "Valores",
+        "Descrição",
+        "Percentual de Obs. Ausentes",
+        "Percentual de Preenchimento"
+      ],
+      "rows": 14
+    }
+  },
+  {
+    "alias": "mortalidade_sp",
+    "resource": "tendencia_risco",
+    "source": "release",
+    "file": "tendencia_risco_relativo__time_trends.csv",
+    "columns": [
+      "Median",
+      "LCI",
+      "UCI",
+      "ano",
+      "illness",
+      "sex",
+      "age_group"
+    ],
+    "rows": 240,
+    "docs": {
+      "columns": [
+        "Nome da Coluna",
+        "Tipo da Coluna",
+        "Valores",
+        "Descrição",
+        "Percentual de Obs. Ausentes",
+        "Percentual de Preenchimento"
+      ],
+      "rows": 7
+    }
+  },
+  {
+    "alias": "mortalidade_sp",
+    "resource": "tendencia_risco",
+    "source": "release",
+    "file": "tendencia_risco_relativo__time_trends.parquet",
+    "columns": [
+      "Median",
+      "LCI",
+      "UCI",
+      "ano",
+      "illness",
+      "sex",
+      "age_group"
+    ],
+    "rows": 240,
+    "docs": {
+      "columns": [
+        "Nome da Coluna",
+        "Tipo da Coluna",
+        "Valores",
+        "Descrição",
+        "Percentual de Obs. Ausentes",
+        "Percentual de Preenchimento"
+      ],
+      "rows": 7
+    }
+  },
+  {
+    "alias": "mortalidade_sp",
+    "resource": "tendencia_risco",
+    "source": "release",
+    "file": "tendencia_risco_relativo__time_trends.xlsx",
+    "columns": [
+      "Median",
+      "LCI",
+      "UCI",
+      "ano",
+      "illness",
+      "sex",
+      "age_group"
+    ],
+    "rows": 240,
+    "docs": {
+      "columns": [
+        "Nome da Coluna",
+        "Tipo da Coluna",
+        "Valores",
+        "Descrição",
+        "Percentual de Obs. Ausentes",
+        "Percentual de Preenchimento"
+      ],
+      "rows": 7
+    }
+  },
+  {
+    "alias": "mortalidade_sp",
+    "resource": "tendencia_risco_geral",
+    "source": "release",
+    "file": "tendencia_risco_relativo__geral_time_trends.csv",
+    "columns": [
+      "Median",
+      "LCI",
+      "UCI",
+      "ano",
+      "illness",
+      "sex",
+      "age_group"
+    ],
+    "rows": 70,
+    "docs": {
+      "columns": [
+        "Nome da Coluna",
+        "Tipo da Coluna",
+        "Valores",
+        "Descrição",
+        "Percentual de Obs. Ausentes",
+        "Percentual de Preenchimento"
+      ],
+      "rows": 7
+    }
+  },
+  {
+    "alias": "mortalidade_sp",
+    "resource": "tendencia_risco_geral",
+    "source": "release",
+    "file": "tendencia_risco_relativo__geral_time_trends.parquet",
+    "columns": [
+      "Median",
+      "LCI",
+      "UCI",
+      "ano",
+      "illness",
+      "sex",
+      "age_group"
+    ],
+    "rows": 70,
+    "docs": {
+      "columns": [
+        "Nome da Coluna",
+        "Tipo da Coluna",
+        "Valores",
+        "Descrição",
+        "Percentual de Obs. Ausentes",
+        "Percentual de Preenchimento"
+      ],
+      "rows": 7
+    }
+  },
+  {
+    "alias": "mortalidade_sp",
+    "resource": "tendencia_risco_geral",
+    "source": "release",
+    "file": "tendencia_risco_relativo__geral_time_trends.xlsx",
+    "columns": [
+      "Median",
+      "LCI",
+      "UCI",
+      "ano",
+      "illness",
+      "sex",
+      "age_group"
+    ],
+    "rows": 70,
+    "docs": {
+      "columns": [
+        "Nome da Coluna",
+        "Tipo da Coluna",
+        "Valores",
+        "Descrição",
+        "Percentual de Obs. Ausentes",
+        "Percentual de Preenchimento"
+      ],
+      "rows": 7
+    }
+  },
+  {
+    "alias": "mortalidade_sp",
+    "resource": "materna_indicadores",
+    "source": "release",
+    "file": "mortalidade_materna__indicadores_anuais.csv",
+    "columns": [
+      "ds_nome",
+      "ano",
+      "valor",
+      "indicador",
+      "illness",
+      "sex"
+    ],
+    "rows": 2880,
+    "docs": {
+      "columns": [
+        "Nome da Coluna",
+        "Tipo da Coluna",
+        "Valores",
+        "Descrição",
+        "Percentual de Obs. Ausentes",
+        "Percentual de Preenchimento"
+      ],
+      "rows": 6
+    }
+  },
+  {
+    "alias": "mortalidade_sp",
+    "resource": "materna_indicadores",
+    "source": "release",
+    "file": "mortalidade_materna__indicadores_anuais.parquet",
+    "columns": [
+      "ds_nome",
+      "ano",
+      "valor",
+      "indicador",
+      "illness",
+      "sex"
+    ],
+    "rows": 2880,
+    "docs": {
+      "columns": [
+        "Nome da Coluna",
+        "Tipo da Coluna",
+        "Valores",
+        "Descrição",
+        "Percentual de Obs. Ausentes",
+        "Percentual de Preenchimento"
+      ],
+      "rows": 6
+    }
+  },
+  {
+    "alias": "mortalidade_sp",
+    "resource": "materna_indicadores",
+    "source": "release",
+    "file": "mortalidade_materna__indicadores_anuais.xlsx",
+    "columns": [
+      "ds_nome",
+      "ano",
+      "valor",
+      "indicador",
+      "illness",
+      "sex"
+    ],
+    "rows": 2880,
+    "docs": {
+      "columns": [
+        "Nome da Coluna",
+        "Tipo da Coluna",
+        "Valores",
+        "Descrição",
+        "Percentual de Obs. Ausentes",
+        "Percentual de Preenchimento"
+      ],
+      "rows": 6
+    }
+  },
+  {
+    "alias": "mortalidade_sp",
+    "resource": "materna_raca_cor",
+    "source": "release",
+    "file": "mortalidade_materna__raca_cor.csv",
+    "columns": [
+      "ds_nome",
+      "raca_cor",
+      "obitos",
+      "illness",
+      "sex"
+    ],
+    "rows": 546,
+    "docs": {
+      "columns": [
+        "Nome da Coluna",
+        "Tipo da Coluna",
+        "Valores",
+        "Descrição",
+        "Percentual de Obs. Ausentes",
+        "Percentual de Preenchimento"
+      ],
+      "rows": 5
+    }
+  },
+  {
+    "alias": "mortalidade_sp",
+    "resource": "materna_raca_cor",
+    "source": "release",
+    "file": "mortalidade_materna__raca_cor.parquet",
+    "columns": [
+      "ds_nome",
+      "raca_cor",
+      "obitos",
+      "illness",
+      "sex"
+    ],
+    "rows": 546,
+    "docs": {
+      "columns": [
+        "Nome da Coluna",
+        "Tipo da Coluna",
+        "Valores",
+        "Descrição",
+        "Percentual de Obs. Ausentes",
+        "Percentual de Preenchimento"
+      ],
+      "rows": 5
+    }
+  },
+  {
+    "alias": "mortalidade_sp",
+    "resource": "materna_raca_cor",
+    "source": "release",
+    "file": "mortalidade_materna__raca_cor.xlsx",
+    "columns": [
+      "ds_nome",
+      "raca_cor",
+      "obitos",
+      "illness",
+      "sex"
+    ],
+    "rows": 546,
+    "docs": {
+      "columns": [
+        "Nome da Coluna",
+        "Tipo da Coluna",
+        "Valores",
+        "Descrição",
+        "Percentual de Obs. Ausentes",
+        "Percentual de Preenchimento"
+      ],
+      "rows": 5
+    }
+  },
+  {
+    "alias": "mortalidade_sp",
+    "resource": "materna_causa_obito",
+    "source": "release",
+    "file": "mortalidade_materna__causa_obito.csv",
+    "columns": [
+      "cid10_causa",
+      "ds_nome",
+      "obitos",
+      "illness",
+      "sex"
+    ],
+    "rows": 9752,
+    "docs": {
+      "columns": [
+        "Nome da Coluna",
+        "Tipo da Coluna",
+        "Valores",
+        "Descrição",
+        "Percentual de Obs. Ausentes",
+        "Percentual de Preenchimento"
+      ],
+      "rows": 5
+    }
+  },
+  {
+    "alias": "mortalidade_sp",
+    "resource": "materna_causa_obito",
+    "source": "release",
+    "file": "mortalidade_materna__causa_obito.parquet",
+    "columns": [
+      "cid10_causa",
+      "ds_nome",
+      "obitos",
+      "illness",
+      "sex"
+    ],
+    "rows": 9752,
+    "docs": {
+      "columns": [
+        "Nome da Coluna",
+        "Tipo da Coluna",
+        "Valores",
+        "Descrição",
+        "Percentual de Obs. Ausentes",
+        "Percentual de Preenchimento"
+      ],
+      "rows": 5
+    }
+  },
+  {
+    "alias": "mortalidade_sp",
+    "resource": "materna_causa_obito",
+    "source": "release",
+    "file": "mortalidade_materna__causa_obito.xlsx",
+    "columns": [
+      "cid10_causa",
+      "ds_nome",
+      "obitos",
+      "illness",
+      "sex"
+    ],
+    "rows": 9752,
+    "docs": {
+      "columns": [
+        "Nome da Coluna",
+        "Tipo da Coluna",
+        "Valores",
+        "Descrição",
+        "Percentual de Obs. Ausentes",
+        "Percentual de Preenchimento"
+      ],
+      "rows": 5
+    }
+  },
+  {
+    "alias": "mortalidade_sp",
+    "resource": "materna_faixa_etaria",
+    "source": "release",
+    "file": "mortalidade_materna__faixa_etaria.csv",
+    "columns": [
+      "ds_nome",
+      "faixa_etaria_alt",
+      "obitos",
+      "illness",
+      "sex"
+    ],
+    "rows": 384,
+    "docs": {
+      "columns": [
+        "Nome da Coluna",
+        "Tipo da Coluna",
+        "Valores",
+        "Descrição",
+        "Percentual de Obs. Ausentes",
+        "Percentual de Preenchimento"
+      ],
+      "rows": 5
+    }
+  },
+  {
+    "alias": "mortalidade_sp",
+    "resource": "materna_faixa_etaria",
+    "source": "release",
+    "file": "mortalidade_materna__faixa_etaria.parquet",
+    "columns": [
+      "ds_nome",
+      "faixa_etaria_alt",
+      "obitos",
+      "illness",
+      "sex"
+    ],
+    "rows": 384,
+    "docs": {
+      "columns": [
+        "Nome da Coluna",
+        "Tipo da Coluna",
+        "Valores",
+        "Descrição",
+        "Percentual de Obs. Ausentes",
+        "Percentual de Preenchimento"
+      ],
+      "rows": 5
+    }
+  },
+  {
+    "alias": "mortalidade_sp",
+    "resource": "materna_faixa_etaria",
+    "source": "release",
+    "file": "mortalidade_materna__faixa_etaria.xlsx",
+    "columns": [
+      "ds_nome",
+      "faixa_etaria_alt",
+      "obitos",
+      "illness",
+      "sex"
+    ],
+    "rows": 384,
+    "docs": {
+      "columns": [
+        "Nome da Coluna",
+        "Tipo da Coluna",
+        "Valores",
+        "Descrição",
+        "Percentual de Obs. Ausentes",
+        "Percentual de Preenchimento"
+      ],
+      "rows": 5
+    }
+  },
+  {
+    "alias": "ilhas_calor_mare",
+    "resource": "dados",
+    "source": "backup",
+    "file": "ilhas_de_calor.parquet",
+    "columns": [
+      "nivel_agregacao",
+      "area",
+      "ponto",
+      "dia_da_semana",
+      "turno_do_dia",
+      "mes",
+      "variavel",
+      "estatistica",
+      "valor"
+    ],
+    "rows": 9114
+  },
+  {
+    "alias": "ilhas_calor_mare",
+    "resource": "dados",
+    "source": "backup",
+    "file": "ilhas_de_calor.xlsx",
+    "columns": [
+      "nivel_agregacao",
+      "area",
+      "ponto",
+      "dia_da_semana",
+      "turno_do_dia",
+      "mes",
+      "variavel",
+      "estatistica",
+      "valor"
+    ],
+    "rows": 9114
+  },
+  {
+    "alias": "ilhas_calor_mare",
+    "resource": "pontos",
+    "source": "backup",
+    "file": "ilhas_de_calor_pontos.geojson",
+    "columns": [
+      "area",
+      "ponto",
+      "gid",
+      "geometry"
+    ],
+    "rows": 25
+  },
+  {
+    "alias": "ilhas_calor_mare",
+    "resource": "pontos",
+    "source": "backup",
+    "file": "ilhas_de_calor_pontos.gpkg",
+    "columns": [
+      "area",
+      "ponto",
+      "gid",
+      "geom"
+    ],
+    "rows": 25
+  },
+  {
+    "alias": "ilhas_calor_mare",
+    "resource": "pontos",
+    "source": "backup",
+    "file": "ilhas_de_calor_pontos.parquet",
+    "columns": [
+      "area",
+      "ponto",
+      "gid",
+      "geom"
+    ],
+    "rows": 25
+  },
+  {
+    "alias": "qualidade_ar_mare",
+    "resource": "dados",
+    "source": "backup",
+    "file": "qualidade_do_ar.parquet",
+    "columns": [
+      "nivel_agregacao",
+      "area",
+      "dia_da_semana",
+      "mes",
+      "variavel",
+      "estatistica",
+      "valor"
+    ],
+    "rows": 3276
+  },
+  {
+    "alias": "qualidade_ar_mare",
+    "resource": "dados",
+    "source": "backup",
+    "file": "qualidade_do_ar.xlsx",
+    "columns": [
+      "nivel_agregacao",
+      "area",
+      "dia_da_semana",
+      "mes",
+      "variavel",
+      "estatistica",
+      "valor"
+    ],
+    "rows": 3276
+  },
+  {
+    "alias": "qualidade_ar_mare",
+    "resource": "pontos",
+    "source": "backup",
+    "file": "qualidade_do_ar_pontos.geojson",
+    "columns": [
+      "area",
+      "geometry"
+    ],
+    "rows": 5
+  },
+  {
+    "alias": "qualidade_ar_mare",
+    "resource": "pontos",
+    "source": "backup",
+    "file": "qualidade_do_ar_pontos.gpkg",
+    "columns": [
+      "area",
+      "geom"
+    ],
+    "rows": 5
+  },
+  {
+    "alias": "qualidade_ar_mare",
+    "resource": "pontos",
+    "source": "backup",
+    "file": "qualidade_do_ar_pontos.parquet",
+    "columns": [
+      "area",
+      "geom"
+    ],
+    "rows": 5
+  },
+  {
+    "alias": "areas_coleta_mare",
+    "resource": "dados",
+    "source": "backup",
+    "file": "areas_coleta.geojson",
+    "columns": [
+      "area",
+      "geometry"
+    ],
+    "rows": 5
+  },
+  {
+    "alias": "areas_coleta_mare",
+    "resource": "dados",
+    "source": "backup",
+    "file": "areas_coleta.gpkg",
+    "columns": [
+      "area",
+      "geom"
+    ],
+    "rows": 5
+  },
+  {
+    "alias": "areas_coleta_mare",
+    "resource": "dados",
+    "source": "backup",
+    "file": "areas_coleta.parquet",
+    "columns": [
+      "area",
+      "geom"
+    ],
+    "rows": 5
+  },
+  {
+    "alias": "faixa_azul_sp",
+    "resource": "dados",
+    "source": "backup",
+    "file": "faixa_azul.geojson",
+    "columns": [
+      "id_osm",
+      "logradouro",
+      "logradouro_alt1",
+      "logradouro_alt2",
+      "logradouro_alt3",
+      "logradouro_ref",
+      "tipo_via",
+      "faixas",
+      "limite_velocidade",
+      "limite_velocidade_pesados",
+      "motocicleta",
+      "mao_unica",
+      "superficie",
+      "elevado",
+      "comprimento",
+      "data_implementacao",
+      "geometry"
+    ],
+    "rows": 1047
+  },
+  {
+    "alias": "faixa_azul_sp",
+    "resource": "dados",
+    "source": "backup",
+    "file": "faixa_azul.gpkg",
+    "columns": [
+      "id_osm",
+      "logradouro",
+      "logradouro_alt1",
+      "logradouro_alt2",
+      "logradouro_alt3",
+      "logradouro_ref",
+      "tipo_via",
+      "faixas",
+      "limite_velocidade",
+      "limite_velocidade_pesados",
+      "motocicleta",
+      "mao_unica",
+      "superficie",
+      "elevado",
+      "comprimento",
+      "data_implementacao",
+      "geom"
+    ],
+    "rows": 1047
+  },
+  {
+    "alias": "faixa_azul_sp",
+    "resource": "dados",
+    "source": "backup",
+    "file": "faixa_azul.parquet",
+    "columns": [
+      "id_osm",
+      "logradouro",
+      "logradouro_alt1",
+      "logradouro_alt2",
+      "logradouro_alt3",
+      "logradouro_ref",
+      "tipo_via",
+      "faixas",
+      "limite_velocidade",
+      "limite_velocidade_pesados",
+      "motocicleta",
+      "mao_unica",
+      "superficie",
+      "elevado",
+      "comprimento",
+      "data_implementacao",
+      "geom"
+    ],
+    "rows": 1047
+  },
+  {
+    "alias": "sinistros_sp",
+    "resource": "dados",
+    "source": "backup",
+    "file": "sinistros.parquet",
+    "columns": [
+      "id_infosiga",
+      "data",
+      "ano",
+      "hora",
+      "logradouro",
+      "numero",
+      "latitude",
+      "longitude",
+      "tipo",
+      "tipo_acidente",
+      "tp_veiculo_bicicleta",
+      "tp_veiculo_caminhao",
+      "tp_veiculo_motocicleta",
+      "tp_veiculo_onibus",
+      "tp_veiculo_outros",
+      "tp_veiculo_nao_disponivel",
+      "tp_veiculo_automovel",
+      "gravidade_nao_disponivel",
+      "gravidade_ileso",
+      "gravidade_leve",
+      "gravidade_grave",
+      "gravidade_fatal"
+    ],
+    "rows": 153404
+  },
+  {
+    "alias": "sinistros_sp",
+    "resource": "dados",
+    "source": "backup",
+    "file": "sinistros.xlsx",
+    "columns": [
+      "id_infosiga",
+      "data",
+      "ano",
+      "hora",
+      "logradouro",
+      "numero",
+      "latitude",
+      "longitude",
+      "tipo",
+      "tipo_acidente",
+      "tp_veiculo_bicicleta",
+      "tp_veiculo_caminhao",
+      "tp_veiculo_motocicleta",
+      "tp_veiculo_onibus",
+      "tp_veiculo_outros",
+      "tp_veiculo_nao_disponivel",
+      "tp_veiculo_automovel",
+      "gravidade_nao_disponivel",
+      "gravidade_ileso",
+      "gravidade_leve",
+      "gravidade_grave",
+      "gravidade_fatal"
+    ],
+    "rows": 153404
+  },
+  {
+    "alias": "sinistros_via_sp",
+    "resource": "dados",
+    "source": "backup",
+    "file": "trechos_agregados_sinistros.geojson",
+    "columns": [
+      "id_trecho_agregado",
+      "trechos",
+      "comprimento",
+      "data_implementacao",
+      "faixas",
+      "limite_velocidade",
+      "amenidades",
+      "intersec",
+      "tipo_via",
+      "radar_proximo",
+      "mao_unica",
+      "superficie",
+      "total_sinistros",
+      "sinistros_fatal",
+      "atropelamento",
+      "colisao",
+      "choque",
+      "total_pedestres",
+      "total_bicicletas",
+      "total_motocicletas",
+      "total_automoveis",
+      "total_onibus",
+      "total_caminhoes",
+      "total_vitimas_fatais",
+      "total_vitimas_graves",
+      "total_vitimas_leves",
+      "geometry"
+    ],
+    "rows": 5068
+  },
+  {
+    "alias": "sinistros_via_sp",
+    "resource": "dados",
+    "source": "backup",
+    "file": "trechos_agregados_sinistros.gpkg",
+    "columns": [
+      "id_trecho_agregado",
+      "trechos",
+      "comprimento",
+      "data_implementacao",
+      "faixas",
+      "limite_velocidade",
+      "amenidades",
+      "intersec",
+      "tipo_via",
+      "radar_proximo",
+      "mao_unica",
+      "superficie",
+      "total_sinistros",
+      "sinistros_fatal",
+      "atropelamento",
+      "colisao",
+      "choque",
+      "total_pedestres",
+      "total_bicicletas",
+      "total_motocicletas",
+      "total_automoveis",
+      "total_onibus",
+      "total_caminhoes",
+      "total_vitimas_fatais",
+      "total_vitimas_graves",
+      "total_vitimas_leves",
+      "geom"
+    ],
+    "rows": 5068
+  },
+  {
+    "alias": "sinistros_via_sp",
+    "resource": "dados",
+    "source": "backup",
+    "file": "trechos_agregados_sinistros.parquet",
+    "columns": [
+      "id_trecho_agregado",
+      "geometry",
+      "trechos",
+      "comprimento",
+      "data_implementacao",
+      "faixas",
+      "limite_velocidade",
+      "amenidades",
+      "intersec",
+      "tipo_via",
+      "radar_proximo",
+      "mao_unica",
+      "superficie",
+      "total_sinistros",
+      "sinistros_fatal",
+      "atropelamento",
+      "colisao",
+      "choque",
+      "total_pedestres",
+      "total_bicicletas",
+      "total_motocicletas",
+      "total_automoveis",
+      "total_onibus",
+      "total_caminhoes",
+      "total_vitimas_fatais",
+      "total_vitimas_graves",
+      "total_vitimas_leves"
+    ],
+    "rows": 5068
+  },
+  {
+    "alias": "sinistros_via_sp",
+    "resource": "dados",
+    "source": "backup",
+    "file": "trechos_agregados_sinistros.xlsx",
+    "columns": [
+      "id_trecho_agregado",
+      "trechos",
+      "comprimento",
+      "data_implementacao",
+      "faixas",
+      "limite_velocidade",
+      "amenidades",
+      "intersec",
+      "tipo_via",
+      "radar_proximo",
+      "mao_unica",
+      "superficie",
+      "total_sinistros",
+      "sinistros_fatal",
+      "atropelamento",
+      "colisao",
+      "choque",
+      "total_pedestres",
+      "total_bicicletas",
+      "total_motocicletas",
+      "total_automoveis",
+      "total_onibus",
+      "total_caminhoes",
+      "total_vitimas_fatais",
+      "total_vitimas_graves",
+      "total_vitimas_leves"
+    ],
+    "rows": 5068
+  }
+]
