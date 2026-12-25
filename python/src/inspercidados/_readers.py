@@ -57,6 +57,8 @@ _READERS = {
 def reader_for(filename):
     """Function that reads `filename`, once the package it needs is installed."""
     file_type = detect_file_type(filename)
+    if file_type == "rds":
+        raise InspercidadosError(f"Python cannot read .rds files: {quoted(filename)}.")
     if file_type not in _READERS:
         raise InspercidadosError(
             f"Unsupported file type {quoted(file_type)} for {quoted(filename)}.\n"

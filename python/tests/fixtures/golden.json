@@ -1189,5 +1189,37 @@
       },
       "error": true
     }
-  ]
+  ],
+  "documentation": {
+    "recorded_identifier": {
+      "title": "Replication Data for: N-contact modulation for high-performance inverted perovskite photovoltaics",
+      "description": "Original data in the paper of \"N-contact modulation for high-performance inverted perovskite photovoltaics\"",
+      "authors": "Jiang, Qi",
+      "year": "2026"
+    },
+    "recorded_affiliation": {
+      "title": "Open Source at Harvard",
+      "description": "The tabular file contains information on known Harvard repositories on GitHub, such as the number of stars, programming language, day last updated, number of open issues, size, number of forks, repository URL, create date, and description. Each repository has a corresponding JSON file (see primary-data.zip) that was retrieved using the GitHub API with code and a list of repositories available from https://github.com/IQSS/open-source-at-harvard.",
+      "authors": "Durbin, Philip",
+      "year": "2026"
+    },
+    "two_authors": {
+      "title": "Sinistros em São Paulo [2019-2024]",
+      "description": "Primeira parte.\n\nSegunda parte.",
+      "authors": "Gonçalves, João; Insper Cidades",
+      "year": "2025"
+    },
+    "no_authors": {
+      "title": "Sem autores",
+      "description": null,
+      "authors": "Insper Cidades",
+      "year": "2024"
+    },
+    "three_names": {
+      "title": "Chaves {e} acentos",
+      "description": "<p>Texto<\/p>",
+      "authors": "Équipe do Laboratório; Souza; Lima",
+      "year": "2023"
+    }
+  }
 }
