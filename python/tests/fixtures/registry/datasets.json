@@ -1,0 +1,313 @@
+{
+  "schema_version": 1,
+  "datasets": {
+    "mortalidade_sp": {
+      "doi": "10.60873/FK2/CDXI9B",
+      "title": "Indicadores de mortalidade por distrito [2010-2019]",
+      "description": "Indicadores de mortalidade (óbitos observados, esperados e risco relativo) por distrito administrativo de São Paulo, de 2010 a 2019. Considera quatro causas: diabetes, doenças cerebrovasculares, doenças isquêmicas do coração e mortalidade materna.",
+      "theme": "Saúde",
+      "region": "São Paulo",
+      "keywords": "Mortalidade prematura; Mortalidade; Desigualdade urbana; Saúde pública; Mortalidade materna",
+      "collection": "Indicadores de mortalidade por distrito [2010-2019]",
+      "project": "mortalidade",
+      "access": "download",
+      "resources": {
+        "distritos": {
+          "title": "Distritos com indicadores de mortalidade",
+          "file_pattern": "^distritos_sp[.]",
+          "documentation_pattern": null,
+          "formats": [
+            "geojson",
+            "gpkg",
+            "parquet"
+          ],
+          "is_spatial": true,
+          "years": [],
+          "default": true,
+          "backup": {
+            "repo": "inspercidades/data-releases",
+            "tag": "backup-2026-12-23",
+            "files": "distritos_sp.geojson"
+          }
+        },
+        "recorte_2019": {
+          "title": "Recorte de 2019 por distrito e faixa etária",
+          "file_pattern": "^recorte_2019__2019[.]",
+          "documentation_pattern": null,
+          "formats": [
+            "csv",
+            "parquet",
+            "xlsx"
+          ],
+          "is_spatial": false,
+          "years": "2019",
+          "default": false,
+          "release": {
+            "repo": "inspercidades/data-releases",
+            "tag": "mortalidade-sp-2026-12-19",
+            "files": [
+              "recorte_2019__2019.csv",
+              "recorte_2019__2019.parquet",
+              "recorte_2019__2019.xlsx",
+              "Documentacao.xlsx"
+            ]
+          }
+        }
+      },
+      "formats": [
+        "csv",
+        "geojson",
+        "gpkg",
+        "parquet",
+        "xlsx"
+      ],
+      "is_spatial": true,
+      "status": "active"
+    },
+    "qualidade_ar_mare": {
+      "doi": "10.60873/FK2/TONMVQ",
+      "title": "Medições de ilhas de calor e qualidade do ar, Favela da Maré-RJ [2023]",
+      "description": "Estatísticas sobre ilhas de calor e qualidade do ar na Favela da Maré. Informações incluem: temperatura, umidade, dióxido de carbono, formaldeído (HCHO) e material particulado. Temperatura e umidade foram coletadas em diferentes turnos e dias da semana; a qualidade do ar, na última semana de cada mês (de segunda a sexta). Coletas feitas de março a setembro de 2023.",
+      "theme": "Clima e Meio Ambiente",
+      "region": "Rio de Janeiro",
+      "keywords": "Qualidade do ar; Desigualdade urbana; Urbanismo; Ilhas de calor; Habitação",
+      "collection": "Medições de ilhas de calor e qualidade do ar, Favela da Maré-RJ [2023]",
+      "project": "mare",
+      "access": "download",
+      "resources": {
+        "dados": {
+          "title": "Medições de qualidade do ar",
+          "file_pattern": "^qualidade_do_ar[.](parquet|tab|xlsx)$",
+          "documentation_pattern": null,
+          "formats": [
+            "parquet",
+            "tab",
+            "xlsx"
+          ],
+          "is_spatial": false,
+          "years": [],
+          "default": true,
+          "backup": {
+            "repo": "inspercidades/data-releases",
+            "tag": "backup-2026-12-23",
+            "files": [
+              "qualidade_do_ar.parquet",
+              "qualidade_do_ar.xlsx"
+            ]
+          }
+        },
+        "pontos": {
+          "title": "Pontos das medições de qualidade do ar",
+          "file_pattern": "^qualidade_do_ar_pontos[.]",
+          "documentation_pattern": null,
+          "formats": [
+            "geojson",
+            "gpkg",
+            "parquet"
+          ],
+          "is_spatial": true,
+          "years": [],
+          "default": false,
+          "backup": {
+            "repo": "inspercidades/data-releases",
+            "tag": "backup-2026-12-23",
+            "files": [
+              "qualidade_do_ar_pontos.geojson",
+              "qualidade_do_ar_pontos.gpkg",
+              "qualidade_do_ar_pontos.parquet"
+            ]
+          }
+        }
+      },
+      "formats": [
+        "geojson",
+        "gpkg",
+        "parquet",
+        "tab",
+        "xlsx"
+      ],
+      "is_spatial": true,
+      "status": "active"
+    },
+    "pemob_anual": {
+      "doi": "10.60873/FK2/5XUNNW",
+      "title": "Pesquisa Nacional de Mobilidade Urbana (PEMOB) [2019-2024]",
+      "description": "Base anual e harmonizada (formato de painel) da PEMOB entre os anos de 2019 a 2024.",
+      "theme": "Mobilidade",
+      "region": "Brasil",
+      "keywords": "Mobilidade urbana; Gestão de transportes; Transporte público; SIMU; Políticas de mobilidade",
+      "collection": "Pesquisa Nacional de Mobilidade Urbana (PEMOB) [2019-2024]",
+      "project": "pemob",
+      "access": "download",
+      "resources": {
+        "dados": {
+          "title": "Bases anuais da PEMOB",
+          "file_pattern": "^pemob_[0-9]{4}[.]",
+          "documentation_pattern": null,
+          "formats": [
+            "parquet",
+            "tab",
+            "xlsx"
+          ],
+          "is_spatial": false,
+          "years": [
+            "2019",
+            "2020",
+            "2021",
+            "2022",
+            "2023",
+            "2024"
+          ],
+          "default": true
+        }
+      },
+      "formats": [
+        "parquet",
+        "tab",
+        "xlsx"
+      ],
+      "is_spatial": false,
+      "status": "active"
+    },
+    "embarques_mensais": {
+      "doi": "10.60873/FK2/BPYHFB",
+      "title": "Médias mensais de embarques diários [2012-2026]",
+      "description": "Média de embarques diários por mês e tipo do dia (dia útil, sábado e domingo) dos sistemas operados pela Motiva. Dados incluem Metrô Bahia, ViaQuatro, ViaMobilidade (Linhas 5, 8 e 9) e VLT Carioca.",
+      "theme": "Mobilidade",
+      "region": "Brasil",
+      "keywords": "Transporte público; Demanda de passageiros; Sistemas metroferroviários; Metrô; VLT",
+      "collection": "Embarques nas Estações de Trem/Metrô operados pela Motiva [2012-2026]",
+      "project": "motiva",
+      "access": "download",
+      "resources": {
+        "dados": {
+          "title": "Media diaria de embarques",
+          "file_pattern": "^emb_media[.]",
+          "documentation_pattern": null,
+          "formats": [
+            "rds",
+            "tab",
+            "xlsx"
+          ],
+          "is_spatial": false,
+          "years": [],
+          "default": true
+        }
+      },
+      "formats": [
+        "rds",
+        "tab",
+        "xlsx"
+      ],
+      "is_spatial": false,
+      "status": "active"
+    },
+    "faixa_azul_sp": {
+      "doi": "10.60873/FK2/A4AC1I",
+      "title": "Trechos com Faixas Dedicadas a Motociclistas (Faixa Azul) [2022-2025]",
+      "description": "Localização dos trechos com faixas de trânsito dedicadas a motociclistas (Faixa Azul) implementadas em São Paulo no período de 2022 a 2025.",
+      "theme": "Mobilidade",
+      "region": "São Paulo",
+      "keywords": "Mobilidade urbana; Motociclistas; Faixa Azul; Políticas de mobilidade",
+      "collection": "Trechos com Faixas Dedicadas a Motociclistas (Faixa Azul) [2022-2025]",
+      "project": "faixa_azul",
+      "access": "download",
+      "resources": {
+        "dados": {
+          "title": "Faixa Azul",
+          "file_pattern": "^faixa_azul[.]",
+          "documentation_pattern": "^dict_faixa_azul[.]xlsx$",
+          "formats": [
+            "geojson",
+            "gpkg",
+            "parquet"
+          ],
+          "is_spatial": true,
+          "years": [],
+          "default": true,
+          "backup": {
+            "repo": "inspercidades/data-releases",
+            "tag": "backup-2026-12-23",
+            "files": [
+              "faixa_azul.geojson",
+              "faixa_azul.gpkg",
+              "faixa_azul.parquet"
+            ]
+          }
+        }
+      },
+      "formats": [
+        "geojson",
+        "gpkg",
+        "parquet"
+      ],
+      "is_spatial": true,
+      "status": "active"
+    },
+    "sinistros_sp": {
+      "doi": "10.60873/FK2/IRGJPX",
+      "title": "Sinistros de Trânsito [2022-2025]",
+      "description": "Sinistros de trânsito em São Paulo (SP) no período de 2022 a 2025, extraídos do InfoSiga.",
+      "theme": "Mobilidade",
+      "region": "São Paulo",
+      "keywords": "Sinistros de trânsito; Segurança viária; Mobilidade urbana",
+      "collection": "Sinistros de Trânsito [2022-2025]",
+      "project": "faixa_azul",
+      "access": "download",
+      "resources": {
+        "dados": {
+          "title": "Sinistros",
+          "file_pattern": "^sinistros[.]",
+          "documentation_pattern": "^dict_sinistros[.]xlsx$",
+          "formats": [
+            "parquet",
+            "tab",
+            "xlsx"
+          ],
+          "is_spatial": false,
+          "years": [],
+          "default": true,
+          "backup": {
+            "repo": "inspercidades/data-releases",
+            "tag": "backup-2026-12-23",
+            "files": [
+              "sinistros.parquet",
+              "sinistros.xlsx"
+            ]
+          }
+        }
+      },
+      "formats": [
+        "parquet",
+        "tab",
+        "xlsx"
+      ],
+      "is_spatial": false,
+      "status": "active"
+    },
+    "_unpublished_2": {
+      "doi": null,
+      "title": "Rotas dos entregadores parceiros do iFood [2022-2026]",
+      "description": "Registros de velocidade e fluxo das rotas de entregas feitas pelos entregadores parceiros do iFood nas vias principais. Conjunto de dados disponibilizados a partir da parceria do CDIA com o iFood.",
+      "theme": "Mobilidade",
+      "region": "São Paulo",
+      "collection": "Rotas dos entregadores parceiros do iFood [2022-2026]",
+      "access": "secure_room",
+      "formats": [],
+      "is_spatial": false,
+      "status": "unpublished"
+    },
+    "densidade_vertical_sp": {
+      "doi": "10.60873/FK2/HEK6TH",
+      "superseded_by": null,
+      "reason": "Deposito removido do Dataverse",
+      "status": "retired"
+    },
+    "mortalidade_sp_old": {
+      "doi": "10.60873/FK2/JJ8JIN",
+      "superseded_by": "mortalidade_sp",
+      "reason": "Substituido pelo DOI CDXI9B",
+      "status": "retired"
+    }
+  }
+}

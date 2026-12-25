@@ -1,0 +1,43 @@
+on:
+  push:
+    branches: [main]
+    paths: ["python/**", "inst/*.json", ".github/workflows/python.yaml"]
+  pull_request:
+    paths: ["python/**", "inst/*.json", ".github/workflows/python.yaml"]
+
+name: python.yaml
+
+permissions: read-all
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, python: "3.11"}
+          - {os: ubuntu-latest, python: "3.15"}
+          - {os: windows-latest, python: "3.15"}
+    name: ${{ matrix.os }} (Python ${{ matrix.python }})
+    env:
+      UV_PYTHON: ${{ matrix.python }}
+    defaults:
+      run:
+        working-directory: python
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest
+      # The sdist and the wheel must carry the registry files.
+      - run: uv build
+      - name: Read the registry from the built wheel
+        shell: bash
+        env:
+          INSPERCIDADOS_REGISTRY: bundled
+        run: >
+          uv run --no-project --with dist/*.whl
+          python -c "import inspercidados as ic; assert len(ic.list_datasets()) > 0"
