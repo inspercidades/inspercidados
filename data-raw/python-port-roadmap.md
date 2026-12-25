@@ -3,7 +3,7 @@
 Internal planning note. This file lives in `data-raw/`, which `.Rbuildignore`
 excludes from the R build and pkgdown never renders. It describes how to build
 a Python client with function parity to the R package at version 0.7.0. Steps 0
-to 2 of the delivery plan are done.
+to 3 of the delivery plan are done.
 
 Every contract below comes from the R sources (`R/*.R`), `NAMESPACE`,
 `inst/datasets.json`, `inst/projects.json`, the test suite, and `AGENTS.md`

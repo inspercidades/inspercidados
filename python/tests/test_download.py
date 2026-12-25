@@ -1,5 +1,4 @@
 import gzip
-import io
 import logging
 import sys
 import urllib.error
@@ -7,20 +6,13 @@ import urllib.request
 
 import pandas as pd
 import pytest
+from conftest import COPY, DOI, GITHUB, Response, content, resource, use_registry
 
-from inspercidados import InspercidadosError, _registry, get_dataset
+from inspercidados import InspercidadosError, get_dataset
 from inspercidados._readers import read_docs, reader_for
 from inspercidados.download import _read_resource
 
-DOI = "10.60873/FK2/TEST"
-COPY = {"repo": "inspercidades/data-releases", "tag": "test-tag"}
-URL = "https://github.com/inspercidades/data-releases/releases/download/test-tag/"
 TABLES = [f"tabela_{y}.{x}" for y in (2019, 2020) for x in ("csv", "parquet", "xlsx")]
-
-
-def resource(pattern, formats, files=None, **fields):
-    out = {"title": "", "file_pattern": pattern, "formats": formats, **fields}
-    return out | ({"release": COPY | {"files": files}} if files else {})
 
 
 RESOURCES = {
@@ -51,38 +43,7 @@ RESOURCES = {
     "sumiu": resource("^sumiu[.]", "csv", ["outro.csv"]),
     "antigo": resource("^antigo[.]", ["csv", "xls"], ["antigo.xls"]),
 }
-REGISTRY = {
-    "exemplo": {"doi": DOI, "status": "active", "resources": RESOURCES},
-    "velho": {"doi": DOI, "status": "retired", "superseded_by": "exemplo"},
-}
-
-
-def content(name):
-    """Bytes of a small file, by extension."""
-    out = io.BytesIO()
-    table = pd.DataFrame({"x": [1], "y": ["a"]})
-    if name.endswith(".csv"):
-        out.write(b"x,y\n1,a\n")
-    elif name.endswith(".parquet"):
-        table.to_parquet(out)
-    elif name.endswith(".gpkg"):
-        geopandas = pytest.importorskip("geopandas")
-        point = geopandas.points_from_xy([-46.6], [-23.5], crs=4326)
-        geopandas.GeoDataFrame(table, geometry=point).to_file(out, driver="GPKG")
-    elif name.endswith(".xlsx"):
-        with pd.ExcelWriter(out) as book:
-            pd.DataFrame({"nota": [0]}).to_excel(book, sheet_name="Notas", index=False)
-            for sheet in ("Dic. tabela_2019", "Dic. time_series"):
-                pd.DataFrame({"termo": [sheet]}).to_excel(
-                    book, sheet_name=sheet, index=False
-                )
-    return out.getvalue()
-
-
-class Response(io.BytesIO):
-    def __init__(self, body, length=None):
-        super().__init__(body)
-        self.headers = {"Content-Length": str(length or len(body))}
+RETIRED = {"doi": DOI, "status": "retired", "superseded_by": "exemplo"}
 
 
 @pytest.fixture
@@ -95,8 +56,7 @@ def github(monkeypatch):
         urls.append(request.full_url)
         return Response(content(request.full_url))
 
-    registry = {"datasets.json": REGISTRY, "projects.json": {}}
-    monkeypatch.setattr(_registry, "_cache", {"bundled": registry})
+    use_registry(monkeypatch, RESOURCES, velho=RETIRED)
     monkeypatch.setattr(urllib.request, "urlopen", urlopen)
     return urls
 
@@ -110,7 +70,7 @@ def without(monkeypatch, package):
 
 def test_explicit_format(github):
     out = get_dataset("exemplo", resource="tabela", year=2020, format="CSV")
-    assert github == [URL + "tabela_2020.csv"]
+    assert github == [GITHUB + "tabela_2020.csv"]
     assert out.to_dict("list") == {"x": [1], "y": ["a"]}
     assert out.attrs == {"doi": DOI, "release": "inspercidades/data-releases@test-tag"}
 
@@ -118,7 +78,7 @@ def test_explicit_format(github):
 def test_default_format_and_log(github, caplog):
     caplog.set_level(logging.INFO, logger="inspercidados")
     out = get_dataset("exemplo", resource="tabela", year="2019")
-    assert github == [URL + "tabela_2019.parquet"]
+    assert github == [GITHUB + "tabela_2019.parquet"]
     assert out.to_dict("list") == {"x": [1], "y": ["a"]}
     assert "test-tag" in caplog.text
 
@@ -126,14 +86,14 @@ def test_default_format_and_log(github, caplog):
 def test_spatial_resources_prefer_geopackage(github):
     geopandas = pytest.importorskip("geopandas")
     out = get_dataset("exemplo", resource="mapa")
-    assert github == [URL + "mapa.gpkg"]
+    assert github == [GITHUB + "mapa.gpkg"]
     assert isinstance(out, geopandas.GeoDataFrame)
     assert out.attrs["doi"] == DOI
 
 
 def test_one_file_with_special_characters(github):
     get_dataset("exemplo", resource="um_arquivo")
-    assert github == [URL + "s%C3%B3%20um.csv"]
+    assert github == [GITHUB + "s%C3%B3%20um.csv"]
 
 
 @pytest.mark.parametrize(
@@ -210,7 +170,7 @@ def test_docs(github):
     pytest.importorskip("openpyxl")
     out = get_dataset("exemplo", resource="tabela", year=2019, format="csv", docs=True)
     assert list(out) == ["data", "docs"]
-    assert github == [URL + "tabela_2019.csv", URL + "Documentacao.xlsx"]
+    assert github == [GITHUB + "tabela_2019.csv", GITHUB + "Documentacao.xlsx"]
     assert out["docs"].to_dict("list") == {"termo": ["Dic. tabela_2019"]}
     assert out["data"].attrs["release"] == "inspercidades/data-releases@test-tag"
 
@@ -218,7 +178,7 @@ def test_docs(github):
 def test_docs_pattern(github):
     pytest.importorskip("openpyxl")
     get_dataset("exemplo", resource="dicionario", docs=True)
-    assert github == [URL + "tabela_2019.csv", URL + "dict_tabela.xlsx"]
+    assert github == [GITHUB + "tabela_2019.csv", GITHUB + "dict_tabela.xlsx"]
 
 
 @pytest.mark.parametrize(
@@ -260,7 +220,7 @@ def test_missing_geopandas(github, monkeypatch):
     without(monkeypatch, "geopandas")
     with pytest.warns(UserWarning, match="Install geopandas"):
         get_dataset("exemplo", resource="mapa")
-    assert github == [URL + "mapa.parquet"]
+    assert github == [GITHUB + "mapa.parquet"]
     with pytest.raises(ImportError, match="pip install geopandas"):
         get_dataset("exemplo", resource="mapa", format="gpkg")
 

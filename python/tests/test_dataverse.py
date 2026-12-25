@@ -6,83 +6,34 @@ import urllib.error
 import urllib.request
 
 import pytest
-from conftest import FIXTURES, golden
-from test_download import Response, content, resource
+from conftest import (
+    API,
+    COPY,
+    DOI,
+    FIXTURES,
+    GITHUB,
+    LISTING,
+    VERSION,
+    Response,
+    golden,
+    resource,
+    use_registry,
+)
 
-from inspercidados import InspercidadosError, _registry, get_dataset, get_dataverse
-
-DOI = "10.60873/FK2/TEST"
-API = "https://dataverse.datascience.insper.edu.br/api"
-LISTING = f"{API}/datasets/:persistentId/versions/:latest/files?persistentId=doi:{DOI}"
-METADATA = LISTING.replace("/files", "")
-VERSION = f"{API}/info/version"
-BACKUP = "https://github.com/inspercidades/data-releases/releases/download/copia/"
+from inspercidados import InspercidadosError, get_dataset, get_dataverse
 
 # One resource with a backup that lacks the tab format, and one without a backup.
-COPY = {"repo": "inspercidades/data-releases", "tag": "copia", "files": "dados.csv"}
+BACKUP = COPY | {"files": "dados.csv"}
 RESOURCES = {
-    "dados": resource("^dados[.]", ["rds", "csv", "tab"], default=True, backup=COPY),
+    "dados": resource("^dados[.]", ["rds", "csv", "tab"], default=True, backup=BACKUP),
     "extra": resource("^extra[.]", "csv"),
     "dicionario": resource("^dados[.]", "csv", documentation_pattern="^dict[.]"),
 }
-REGISTRY = {"exemplo": {"doi": DOI, "status": "active", "resources": RESOURCES}}
 
 
-class Server:
-    """Stands in for Dataverse and GitHub. Paths in `broken` fail."""
-
-    def __init__(self):
-        self.urls = []
-        self.broken = {}
-        self.files = ["dados.csv", "dados.tab", "dados.rds", "extra.csv"]
-        self.listing = None
-        self.metadata = "two_authors"
-        self.uploads = {}
-
-    def go_offline(self, *parts):
-        for part in parts or ("dataverse.datascience",):
-            self.broken[part] = 503
-
-    def urlopen(self, request, timeout=None):
-        assert timeout
-        url = request.full_url
-        self.urls.append(url)
-        for part, failure in self.broken.items():
-            if part in url:
-                if isinstance(failure, int):
-                    raise urllib.error.HTTPError(url, failure, "Falhou", None, None)
-                if isinstance(failure, bytes):
-                    return Response(failure)
-                raise failure
-        return Response(self.body(url))
-
-    def body(self, url):
-        if url.startswith(BACKUP):
-            return content(url)
-        if url == VERSION:
-            return b"{}"
-        if url == LISTING:
-            files = self.listing or [
-                {"label": name, "dataFile": {"id": i}}
-                for i, name in enumerate(self.files)
-            ]
-            return json.dumps({"status": "OK", "data": files}).encode()
-        if url == METADATA:
-            path = FIXTURES / "dataverse" / "metadata.json"
-            data = json.loads(path.read_text(encoding="utf-8"))[self.metadata]
-            return json.dumps({"status": "OK", "data": data}).encode()
-        file = re.fullmatch(API + r"/access/datafile/(\d+)(\?format=original)?", url)
-        name = self.uploads.get(url) or self.files[int(file[1])]
-        return b"x\ty\n2\tb\n" if name.endswith(".tab") else content(name)
-
-
-@pytest.fixture
-def server(monkeypatch):
-    out = Server()
-    registry = {"datasets.json": REGISTRY, "projects.json": {}}
-    monkeypatch.setattr(_registry, "_cache", {"bundled": registry})
-    monkeypatch.setattr(urllib.request, "urlopen", out.urlopen)
-    return out
+@pytest.fixture(autouse=True)
+def registry(monkeypatch):
+    use_registry(monkeypatch, RESOURCES)
 
 
 def file_url(number, original=False):
@@ -172,9 +123,9 @@ def test_offline_reads_the_backup(server, broken):
     server.go_offline(*([broken, VERSION] if broken else []))
     with pytest.warns(UserWarning, match="Using the backup copy") as caught:
         out = get_dataset("exemplo", format="csv")
-    assert server.urls[-1] == BACKUP + "dados.csv"
+    assert server.urls[-1] == GITHUB + "dados.csv"
     assert out.to_dict("list") == {"x": [1], "y": ["a"]}
-    assert out.attrs == {"doi": DOI, "release": "inspercidades/data-releases@copia"}
+    assert out.attrs == {"doi": DOI, "release": "inspercidades/data-releases@test-tag"}
     # The warning points at the call, not at the package.
     assert caught[0].filename == __file__
 
