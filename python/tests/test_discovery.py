@@ -19,6 +19,26 @@ def test_empty_results_warn():
         assert ic.list_projects("zzz").empty
 
 
+def test_empty_results_keep_column_types():
+    with pytest.warns(UserWarning):
+        out = ic.list_datasets(search="zzz")
+    assert str(out["is_spatial"].dtype) == "bool"
+
+
+def test_registry_values_may_be_null_or_numbers(monkeypatch):
+    entry = {
+        "status": None,
+        "doi": "10.60873/x",
+        "resources": {"dados": {"title": "T", "years": [2019, 2020]}},
+    }
+    monkeypatch.setattr(
+        "inspercidados._registry._cache",
+        {"bundled": {"datasets.json": {"a": entry}, "projects.json": {}}},
+    )
+    assert list(ic.list_datasets()["alias"]) == ["a"]
+    assert ic.list_resources("a")["years"][0] == "2019, 2020"
+
+
 def test_invalid_filters():
     with pytest.raises(ValueError, match="include"):
         ic.list_datasets(include="everything")
@@ -54,6 +74,9 @@ def test_open_project_without_a_repository(opened, capsys):
 
 
 def test_open_project_errors():
+    for x in (None, ["pemob"]):
+        with pytest.raises(TypeError, match="single string"):
+            ic.open_project(x)
     with pytest.raises(ic.InspercidadosError, match="neither a dataset alias"):
         ic.open_project("zzz")
     with pytest.raises(ic.InspercidadosError, match="No project is registered"):

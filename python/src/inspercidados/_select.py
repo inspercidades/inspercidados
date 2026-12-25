@@ -5,7 +5,7 @@ import re
 import warnings
 from importlib.util import find_spec
 
-from ._registry import InspercidadosError, quoted
+from ._registry import InspercidadosError, as_list, quoted
 
 _FILE_TYPES = {
     "rds": "rds",
@@ -78,6 +78,9 @@ def check_year(year):
     try:
         if isinstance(year, bool):
             raise TypeError
+        # pandas turns integer columns with missing values into floats.
+        if isinstance(year, float) and year.is_integer():
+            year = int(year)
         # Accepts int and NumPy integers.
         return str(operator.index(year))
     except TypeError:
@@ -150,7 +153,7 @@ def select_dv_file(
     if len(candidates) == 1:
         return candidates[0]
 
-    for ext in format_priority() if prefer is None else prefer:
+    for ext in as_list(prefer) or format_priority():
         hits = [name for name in candidates if effective_ext(name) == ext]
         if len(hits) > 1:
             if strict:

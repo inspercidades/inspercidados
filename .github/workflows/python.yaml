@@ -7,7 +7,8 @@ on:
 
 name: python.yaml
 
-permissions: read-all
+permissions:
+  contents: read
 
 jobs:
   test:
@@ -19,16 +20,17 @@ jobs:
         include:
           - {os: ubuntu-latest, python: "3.11"}
           - {os: ubuntu-latest, python: "3.15"}
-          - {os: windows-latest, python: "3.15"}
+          - {os: windows-latest, python: "3.11"}
     name: ${{ matrix.os }} (Python ${{ matrix.python }})
     env:
       UV_PYTHON: ${{ matrix.python }}
+      UV_LOCKED: "1"
     defaults:
       run:
         working-directory: python
     steps:
       - uses: actions/checkout@v6
-      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run pytest

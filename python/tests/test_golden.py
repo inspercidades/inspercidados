@@ -67,7 +67,7 @@ def test_resolve_dataset(call):
         assert result[0] == call["value"]
 
 
-@pytest.mark.parametrize("call", golden("select_dv_file"), ids=range(21))
+@pytest.mark.parametrize("call", golden("select_dv_file"))
 def test_select_dv_file(call):
     result = check(select_dv_file, call)
     if result:

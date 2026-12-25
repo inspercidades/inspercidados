@@ -7,6 +7,7 @@ name = "inspercidados"
 version = "0.1.0.dev0"
 description = "Access to datasets from Insper Cidades"
 license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Vinicius Oike" }]
 requires-python = ">=3.11"
 dependencies = ["pandas>=2.2"]

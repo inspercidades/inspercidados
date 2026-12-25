@@ -24,7 +24,7 @@ _STATUSES = {
 
 
 def _joined(value):
-    return ", ".join(as_list(value)) or None
+    return ", ".join(map(str, as_list(value))) or None
 
 
 def _keep(rows, columns, pattern, name):
@@ -48,8 +48,8 @@ def list_datasets(
     Parameters
     ----------
     search : str, optional
-        Regular expression matched against the alias, title, description,
-        theme, region, and keywords. Case is ignored.
+        Regular expression (Python `re` syntax) matched against the alias, title,
+        description, theme, region, and keywords. Case is ignored.
     theme, region, project : str, optional
         Regular expressions matched against one column each.
     spatial : bool, optional
@@ -78,7 +78,7 @@ def list_datasets(
             "formats": _joined(entry.get("formats")),
         }
         for alias, entry in read_registry().items()
-        if entry.get("status", "active") in _STATUSES[include]
+        if (entry.get("status") or "active") in _STATUSES[include]
     ]
     text = ["alias", "title", "description", "theme", "region", "keywords"]
     rows = _keep(rows, text, search, "search")
@@ -89,7 +89,7 @@ def list_datasets(
         rows = [row for row in rows if row["is_spatial"] == bool(spatial)]
     if not rows:
         warnings.warn("No datasets matched.", stacklevel=2)
-    return pd.DataFrame(rows, columns=columns)
+    return pd.DataFrame(rows, columns=columns).astype({"is_spatial": bool})
 
 
 def list_resources(dataset):
@@ -183,6 +183,8 @@ def open_project(x, open=True):
     --------
     >>> open_project("pemob", open=False)  # doctest: +SKIP
     """
+    if not isinstance(x, str):
+        raise TypeError("`x` must be a single string.")
     projects = read_projects()
     if x in projects:
         slug = x

@@ -46,6 +46,11 @@ def test_format_priority(monkeypatch):
     assert format_priority(True) == ["parquet", "tab", "csv", "xlsx"]
 
 
+@pytest.mark.parametrize("year", [2023, 2023.0, "2023"])
+def test_one_format_and_one_year(year):
+    assert select_dv_file(FILES, year=year, prefer="xlsx") == "pemob_2023.xlsx"
+
+
 def test_warnings_and_errors_name_the_files():
     with pytest.warns(UserWarning, match='using "pemob_2022.tab"'):
         select_dv_file(FILES, prefer=["tab"])

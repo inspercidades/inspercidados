@@ -54,8 +54,12 @@ def test_remote_registry_is_the_default_and_fetched_once(remote):
         json.dumps({"schema_version": 1, "datasets": [], "projects": []}),
         json.dumps({"schema_version": 99, "datasets": {}, "projects": {}}),
         json.dumps({"schema_version": "1", "datasets": {}, "projects": {}}),
+        json.dumps({"schema_version": True, "datasets": {}, "projects": {}}),
+        '{"schema_version": NaN, "datasets": {}, "projects": {}}',
+        '{"schema_version": 1, "datasets": {"a": null}, "projects": {"a": null}}',
+        "[" * 100_000,
     ],
-    ids=str,
+    ids=lambda x: str(x)[:60],
 )
 def test_one_bad_remote_file_makes_both_fall_back(remote, file, body):
     files, _ = remote

@@ -32,10 +32,10 @@ def read_projects():
 
 
 def as_list(value):
-    """The registry stores one-element lists as plain strings."""
+    """The registry stores one-element lists as plain values."""
     if value is None:
         return []
-    return [value] if isinstance(value, str) else list(value)
+    return [value] if isinstance(value, str | int | float) else list(value)
 
 
 def quoted(values):
@@ -72,8 +72,8 @@ def _read_all(read):
     for file, field in _FIELDS.items():
         try:
             out[file] = _unwrap(json.loads(read(file)), field)
-        # ValueError covers invalid JSON and invalid UTF-8.
-        except (OSError, HTTPException, ValueError):
+        # ValueError covers invalid JSON and UTF-8, RecursionError deep nesting.
+        except (OSError, HTTPException, ValueError, RecursionError):
             return None
         if out[file] is None:
             return None
@@ -95,6 +95,7 @@ def _unwrap(content, field):
         return None
     version = content.get("schema_version")
     entries = content.get(field)
-    if not isinstance(version, int | float) or version > REGISTRY_SCHEMA_VERSION:
+    known = type(version) in (int, float) and version <= REGISTRY_SCHEMA_VERSION
+    if not known or not isinstance(entries, dict):
         return None
-    return entries if isinstance(entries, dict) else None
+    return entries if all(isinstance(x, dict) for x in entries.values()) else None
