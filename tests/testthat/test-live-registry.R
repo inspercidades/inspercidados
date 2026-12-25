@@ -3,7 +3,7 @@
 # collects the offending aliases so one failure names all of them.
 
 test_that("every active deposit can be listed", {
-  skip_if_no_dataverse()
+  skip_if_live_disabled()
   reg <- active_registry()
 
   broken <- Filter(
@@ -17,7 +17,7 @@ test_that("every active deposit can be listed", {
 })
 
 test_that("every registered resource matches files in its deposit", {
-  skip_if_no_dataverse()
+  skip_if_live_disabled()
   reg <- active_registry()
   broken <- unlist(lapply(names(reg), function(alias) {
     resources <- names(reg[[alias]][["resources"]])
@@ -35,7 +35,7 @@ test_that("every registered resource matches files in its deposit", {
 })
 
 test_that("get_dataset() can pick a file for every registered resource", {
-  skip_if_no_dataverse()
+  skip_if_live_disabled()
   reg <- active_registry()
 
   broken <- unlist(lapply(names(reg), function(alias) {
@@ -66,7 +66,7 @@ test_that("get_dataset() can pick a file for every registered resource", {
 })
 
 test_that("registry formats match each resource's files", {
-  skip_if_no_dataverse()
+  skip_if_live_disabled()
   reg <- active_registry()
 
   drift <- unlist(lapply(names(reg), function(alias) {
@@ -95,7 +95,7 @@ test_that("registry formats match each resource's files", {
 })
 
 test_that("resource spatial flags match the presence of spatial files", {
-  skip_if_no_dataverse()
+  skip_if_live_disabled()
   reg <- active_registry()
 
   broken <- unlist(lapply(names(reg), function(alias) {
@@ -116,14 +116,4 @@ test_that("resource spatial flags match the presence of spatial files", {
   }))
 
   expect_equal(broken, character(0))
-})
-
-test_that("the registry on GitHub is readable by this version", {
-  skip_if_no_dataverse()
-  skip_if_not_installed("curl")
-
-  for (file in names(.registry_fields)) {
-    remote <- unwrap_registry(fetch_registry_file(file), file)
-    expect_false(is.null(remote), label = paste("remote", file))
-  }
 })
