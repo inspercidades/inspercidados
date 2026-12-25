@@ -17,7 +17,7 @@ the result into R."><meta property="og:image" content="https://inspercidades.git
 
     <a class="navbar-brand me-2" href="../index.html">inspercidados</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -104,6 +104,10 @@ for the others. When a resource is split into annual files and <code>year</code>
 <p>Resources temporarily served from a GitHub release (see <code><a href="get_dataset.html">get_dataset()</a></code>)
 are read from the release instead of Dataverse. Datasets with a backup copy
 are read from the backup when Dataverse is offline.</p>
+<p>Geometry columns of spatial datasets come back as raw WKB bytes. After
+<code><a href="https://dplyr.tidyverse.org/reference/compute.html" class="external-link">dplyr::collect()</a></code>, convert them with <code><a href="https://r-spatial.github.io/sf/reference/st_as_sfc.html" class="external-link">sf::st_as_sfc()</a></code>, as in the example
+below, and set the coordinate reference system yourself. <code><a href="get_dataset.html">get_dataset()</a></code>
+returns an <code>sf</code> object directly.</p>
 <p>DuckDB loads <code>httpfs</code> from its shared extension cache or installs it on the
 first call. The cache is stored under <code>~/.duckdb</code>.</p>
     </div>
@@ -122,6 +126,13 @@ first call. The cache is stored under <code>~/.duckdb</code>.</p>
 <span class="r-in"><span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count</a></span><span class="op">(</span>ano <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/sql.html" class="external-link">sql</a></span><span class="op">(</span><span class="st">"year(data_de_transacao)"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="va">ano</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/compute.html" class="external-link">collect</a></span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># live_examples() &amp;&amp; rlang::is_installed(c("dbplyr", "duckdb", "sf"))</span></span></span>
+<span class="r-in"><span><span class="co"># Geometry arrives as WKB bytes; convert it to sf after collecting</span></span></span>
+<span class="r-in"><span><span class="va">areas</span> <span class="op">&lt;-</span> <span class="fu">query_dataset</span><span class="op">(</span><span class="st">"areas_coleta_mare"</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/compute.html" class="external-link">collect</a></span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">areas</span><span class="op">$</span><span class="va">geom</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_as_sfc.html" class="external-link">st_as_sfc</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/structure.html" class="external-link">structure</a></span><span class="op">(</span><span class="va">areas</span><span class="op">$</span><span class="va">geom</span>, class <span class="op">=</span> <span class="st">"WKB"</span><span class="op">)</span>, crs <span class="op">=</span> <span class="fl">4674</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">areas</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_as_sf.html" class="external-link">st_as_sf</a></span><span class="op">(</span><span class="va">areas</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 </code></pre></div>
     </div>

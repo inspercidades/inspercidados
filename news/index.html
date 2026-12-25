@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">inspercidados</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -42,6 +42,11 @@
       <small>Source: <a href="https://github.com/inspercidades/inspercidados/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.7.1" id="inspercidados-071">inspercidados 0.7.1<a class="anchor" aria-label="anchor" href="#inspercidados-071"></a></h2>
+<ul><li>Fixed <code><a href="../reference/query_dataset.html">query_dataset()</a></code> for spatial datasets whose parquet files DuckDB refused to open with “Geoparquet metadata does not have a version”.</li>
+<li>Changed <code><a href="../reference/query_dataset.html">query_dataset()</a></code> to always return geometry columns as raw WKB bytes. Files that DuckDB could already open used to return a <code>GEOMETRY</code> column.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.7.0" id="inspercidados-070">inspercidados 0.7.0<a class="anchor" aria-label="anchor" href="#inspercidados-070"></a></h2>
 <ul><li>Added backup copies for part of the catalog. When Insper Dataverse is offline, <code><a href="../reference/get_dataset.html">get_dataset()</a></code> and <code><a href="../reference/query_dataset.html">query_dataset()</a></code> read the copy from a GitHub release, say so in a message, and set a <code>release</code> attribute on the result. Dataverse is still tried first.</li>

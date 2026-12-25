@@ -1,5 +1,16 @@
 # Changelog
 
+## inspercidados 0.7.1
+
+- Fixed
+  [`query_dataset()`](https://inspercidades.github.io/inspercidados/reference/query_dataset.md)
+  for spatial datasets whose parquet files DuckDB refused to open with
+  “Geoparquet metadata does not have a version”.
+- Changed
+  [`query_dataset()`](https://inspercidades.github.io/inspercidados/reference/query_dataset.md)
+  to always return geometry columns as raw WKB bytes. Files that DuckDB
+  could already open used to return a `GEOMETRY` column.
+
 ## inspercidados 0.7.0
 
 - Added backup copies for part of the catalog. When Insper Dataverse is
