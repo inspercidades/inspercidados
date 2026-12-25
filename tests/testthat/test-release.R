@@ -123,6 +123,36 @@ test_that("get_dataset() picks the default format from release files", {
   expect_equal(attr(out, "release"), "inspercidades/data-releases@test-tag")
 })
 
+# late_text.xlsx has 1,101 rows. `period` is empty and `code` is numeric until
+# row 1,001, where both turn into text.
+test_that("get_dataset() keeps Excel text that starts after row 1,000", {
+  skip_if_not_installed("readxl")
+  local_release_mocks()
+  local_mocked_bindings(
+    download.file = function(url, destfile, ...) {
+      file.copy(test_path("fixtures", "late_text.xlsx"), destfile)
+      return(invisible(0L))
+    },
+    .package = "utils"
+  )
+
+  expect_no_warning(
+    out <- suppressMessages(inspercidados::get_dataset(
+      "example",
+      resource = "tabela",
+      year = 2019,
+      format = "xlsx",
+      docs = TRUE
+    ))
+  )
+
+  expect_named(out, c("data", "docs"))
+  for (table in out) {
+    expect_equal(table$period, rep(c(NA, "noite"), c(1000, 101)))
+    expect_equal(table$code, c(as.character(1:1000), rep("A1", 101)))
+  }
+})
+
 test_that("get_dataset() names the release tag when downloading", {
   local_release_mocks()
 
