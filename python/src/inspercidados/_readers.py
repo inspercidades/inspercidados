@@ -19,6 +19,8 @@ def _text(sep, compression=None):
             keep_default_na=False,
             na_values=["", "NA"],
             low_memory=False,
+            # Otherwise rows that end in a delimiter shift every column.
+            index_col=False,
         )
 
     return read

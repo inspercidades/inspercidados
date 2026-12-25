@@ -418,7 +418,11 @@ to undo after a release. The rest are working defaults.
    can affect `embarques_mensais`, `linhas_motiva`, and `estacoes_motiva`,
    which have no parquet. Step 4 compares their values and sets column types
    if needed. The geometry column of a GeoPackage is `geometry` in geopandas
-   and `geom` in sf.
+   and `geom` in sf. Three cases also differ from R, and no file on GitHub has
+   them: repeated or empty column names get other suffixes, a numeric text
+   column holding `NaN` or `Inf` stays text, and an Excel table that does not
+   start in cell A1 keeps its empty rows and columns. Step 4 looks for them on
+   Dataverse.
 6. **`formats` and `years` columns.** Comma-joined strings, as in R.
 7. **Citation output.** Return the string and print nothing.
 8. **DOI on lazy relations.** Return the bare relation. R's `doi` attribute has

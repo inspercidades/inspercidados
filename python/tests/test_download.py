@@ -203,6 +203,12 @@ def test_failed_downloads_name_the_file_and_the_tag(github, monkeypatch, urlopen
         get_dataset("exemplo", resource="um_arquivo")
 
 
+def test_failed_downloads_say_why(github, monkeypatch):
+    monkeypatch.setattr(urllib.request, "urlopen", no_connection)
+    with pytest.raises(InspercidadosError, match="no route to host"):
+        get_dataset("exemplo", resource="um_arquivo")
+
+
 # Documentation ---------------------------------------------------------------
 
 
@@ -277,6 +283,12 @@ def test_text(tmp_path, name):
     # Only empty cells and NA are missing, as in readr.
     assert out["região"][0] == "None"
     assert out.isna().to_numpy().tolist() == [[False, False], [True, True]]
+
+
+def test_trailing_delimiters_do_not_shift_columns(tmp_path):
+    path = tmp_path / "a.csv"
+    path.write_text("a,b\n1,2,\n3,4,\n")
+    assert reader_for("a.csv")(path).to_dict("list") == {"a": [1, 3], "b": [2, 4]}
 
 
 def test_excel_keeps_cell_types(tmp_path):

@@ -30,7 +30,7 @@ def read_release_file(release, filename, read):
         except (OSError, HTTPException) as error:
             raise InspercidadosError(
                 f"Could not download {quoted(filename)} from release "
-                f"{quoted(release['tag'])}.\n"
+                f"{quoted(release['tag'])}: {error}\n"
                 "If your internet connection works, the copy may have been "
                 "removed; please report this."
             ) from error

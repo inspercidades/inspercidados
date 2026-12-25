@@ -5,12 +5,13 @@ Runs only with INSPERCIDADOS_LIVE=true.
 
 import json
 import os
+import re
 import urllib.request
 
 import pytest
 from conftest import FIXTURES
 
-from inspercidados._registry import read_registry
+from inspercidados._registry import as_list, read_registry
 from inspercidados._select import effective_ext
 from inspercidados.download import _read_resource
 
@@ -56,10 +57,13 @@ def test_same_columns_and_rows_as_r(monkeypatch, expected):
 
 def test_live_json_covers_the_registry():
     on_github = {
-        (alias, name, source)
+        (alias, name, source, file)
         for alias, entry in read_registry().items()
         for name, definition in (entry.get("resources") or {}).items()
         for source in ("release", "backup")
         if definition.get(source)
+        for file in as_list(definition[source]["files"])
+        if re.search(definition["file_pattern"], file)
     }
-    assert {(x["alias"], x["resource"], x["source"]) for x in FILES} == on_github
+    keys = ("alias", "resource", "source", "file")
+    assert {tuple(x[key] for key in keys) for x in FILES} == on_github
