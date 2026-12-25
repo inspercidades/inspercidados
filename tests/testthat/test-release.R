@@ -146,6 +146,7 @@ test_that("get_dataset() keeps Excel text that starts after row 1,000", {
     ))
   )
 
+  expect_named(out, c("data", "docs"))
   for (table in out) {
     expect_equal(table$period, rep(c(NA, "noite"), c(1000, 101)))
     expect_equal(table$code, c(as.character(1:1000), rep("A1", 101)))
