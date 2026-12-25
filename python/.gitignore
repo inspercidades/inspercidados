@@ -1,0 +1,7 @@
+# Copied from ../inst by hatch_build.py
+src/inspercidados/data/
+.venv/
+.pytest_cache/
+.ruff_cache/
+__pycache__/
+dist/

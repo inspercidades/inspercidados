@@ -1,0 +1,1193 @@
+{
+  "list_datasets": [
+    {
+      "args": {},
+      "warning": false,
+      "value": [
+        {
+          "alias": "mortalidade_sp",
+          "title": "Indicadores de mortalidade por distrito [2010-2019]",
+          "description": "Indicadores de mortalidade (óbitos observados, esperados e risco relativo) por distrito administrativo de São Paulo, de 2010 a 2019. Considera quatro causas: diabetes, doenças cerebrovasculares, doenças isquêmicas do coração e mortalidade materna.",
+          "theme": "Saúde",
+          "region": "São Paulo",
+          "project": "mortalidade",
+          "access": "download",
+          "is_spatial": true,
+          "formats": "csv, geojson, gpkg, parquet, xlsx",
+          "keywords": "Mortalidade prematura; Mortalidade; Desigualdade urbana; Saúde pública; Mortalidade materna",
+          "doi": "10.60873/FK2/CDXI9B"
+        },
+        {
+          "alias": "qualidade_ar_mare",
+          "title": "Medições de ilhas de calor e qualidade do ar, Favela da Maré-RJ [2023]",
+          "description": "Estatísticas sobre ilhas de calor e qualidade do ar na Favela da Maré. Informações incluem: temperatura, umidade, dióxido de carbono, formaldeído (HCHO) e material particulado. Temperatura e umidade foram coletadas em diferentes turnos e dias da semana; a qualidade do ar, na última semana de cada mês (de segunda a sexta). Coletas feitas de março a setembro de 2023.",
+          "theme": "Clima e Meio Ambiente",
+          "region": "Rio de Janeiro",
+          "project": "mare",
+          "access": "download",
+          "is_spatial": true,
+          "formats": "geojson, gpkg, parquet, tab, xlsx",
+          "keywords": "Qualidade do ar; Desigualdade urbana; Urbanismo; Ilhas de calor; Habitação",
+          "doi": "10.60873/FK2/TONMVQ"
+        },
+        {
+          "alias": "pemob_anual",
+          "title": "Pesquisa Nacional de Mobilidade Urbana (PEMOB) [2019-2024]",
+          "description": "Base anual e harmonizada (formato de painel) da PEMOB entre os anos de 2019 a 2024.",
+          "theme": "Mobilidade",
+          "region": "Brasil",
+          "project": "pemob",
+          "access": "download",
+          "is_spatial": false,
+          "formats": "parquet, tab, xlsx",
+          "keywords": "Mobilidade urbana; Gestão de transportes; Transporte público; SIMU; Políticas de mobilidade",
+          "doi": "10.60873/FK2/5XUNNW"
+        },
+        {
+          "alias": "embarques_mensais",
+          "title": "Médias mensais de embarques diários [2012-2026]",
+          "description": "Média de embarques diários por mês e tipo do dia (dia útil, sábado e domingo) dos sistemas operados pela Motiva. Dados incluem Metrô Bahia, ViaQuatro, ViaMobilidade (Linhas 5, 8 e 9) e VLT Carioca.",
+          "theme": "Mobilidade",
+          "region": "Brasil",
+          "project": "motiva",
+          "access": "download",
+          "is_spatial": false,
+          "formats": "rds, tab, xlsx",
+          "keywords": "Transporte público; Demanda de passageiros; Sistemas metroferroviários; Metrô; VLT",
+          "doi": "10.60873/FK2/BPYHFB"
+        },
+        {
+          "alias": "faixa_azul_sp",
+          "title": "Trechos com Faixas Dedicadas a Motociclistas (Faixa Azul) [2022-2025]",
+          "description": "Localização dos trechos com faixas de trânsito dedicadas a motociclistas (Faixa Azul) implementadas em São Paulo no período de 2022 a 2025.",
+          "theme": "Mobilidade",
+          "region": "São Paulo",
+          "project": "faixa_azul",
+          "access": "download",
+          "is_spatial": true,
+          "formats": "geojson, gpkg, parquet",
+          "keywords": "Mobilidade urbana; Motociclistas; Faixa Azul; Políticas de mobilidade",
+          "doi": "10.60873/FK2/A4AC1I"
+        },
+        {
+          "alias": "sinistros_sp",
+          "title": "Sinistros de Trânsito [2022-2025]",
+          "description": "Sinistros de trânsito em São Paulo (SP) no período de 2022 a 2025, extraídos do InfoSiga.",
+          "theme": "Mobilidade",
+          "region": "São Paulo",
+          "project": "faixa_azul",
+          "access": "download",
+          "is_spatial": false,
+          "formats": "parquet, tab, xlsx",
+          "keywords": "Sinistros de trânsito; Segurança viária; Mobilidade urbana",
+          "doi": "10.60873/FK2/IRGJPX"
+        }
+      ]
+    },
+    {
+      "args": {
+        "include": "catalogued"
+      },
+      "warning": false,
+      "value": [
+        {
+          "alias": "mortalidade_sp",
+          "title": "Indicadores de mortalidade por distrito [2010-2019]",
+          "description": "Indicadores de mortalidade (óbitos observados, esperados e risco relativo) por distrito administrativo de São Paulo, de 2010 a 2019. Considera quatro causas: diabetes, doenças cerebrovasculares, doenças isquêmicas do coração e mortalidade materna.",
+          "theme": "Saúde",
+          "region": "São Paulo",
+          "project": "mortalidade",
+          "access": "download",
+          "is_spatial": true,
+          "formats": "csv, geojson, gpkg, parquet, xlsx",
+          "keywords": "Mortalidade prematura; Mortalidade; Desigualdade urbana; Saúde pública; Mortalidade materna",
+          "doi": "10.60873/FK2/CDXI9B"
+        },
+        {
+          "alias": "qualidade_ar_mare",
+          "title": "Medições de ilhas de calor e qualidade do ar, Favela da Maré-RJ [2023]",
+          "description": "Estatísticas sobre ilhas de calor e qualidade do ar na Favela da Maré. Informações incluem: temperatura, umidade, dióxido de carbono, formaldeído (HCHO) e material particulado. Temperatura e umidade foram coletadas em diferentes turnos e dias da semana; a qualidade do ar, na última semana de cada mês (de segunda a sexta). Coletas feitas de março a setembro de 2023.",
+          "theme": "Clima e Meio Ambiente",
+          "region": "Rio de Janeiro",
+          "project": "mare",
+          "access": "download",
+          "is_spatial": true,
+          "formats": "geojson, gpkg, parquet, tab, xlsx",
+          "keywords": "Qualidade do ar; Desigualdade urbana; Urbanismo; Ilhas de calor; Habitação",
+          "doi": "10.60873/FK2/TONMVQ"
+        },
+        {
+          "alias": "pemob_anual",
+          "title": "Pesquisa Nacional de Mobilidade Urbana (PEMOB) [2019-2024]",
+          "description": "Base anual e harmonizada (formato de painel) da PEMOB entre os anos de 2019 a 2024.",
+          "theme": "Mobilidade",
+          "region": "Brasil",
+          "project": "pemob",
+          "access": "download",
+          "is_spatial": false,
+          "formats": "parquet, tab, xlsx",
+          "keywords": "Mobilidade urbana; Gestão de transportes; Transporte público; SIMU; Políticas de mobilidade",
+          "doi": "10.60873/FK2/5XUNNW"
+        },
+        {
+          "alias": "embarques_mensais",
+          "title": "Médias mensais de embarques diários [2012-2026]",
+          "description": "Média de embarques diários por mês e tipo do dia (dia útil, sábado e domingo) dos sistemas operados pela Motiva. Dados incluem Metrô Bahia, ViaQuatro, ViaMobilidade (Linhas 5, 8 e 9) e VLT Carioca.",
+          "theme": "Mobilidade",
+          "region": "Brasil",
+          "project": "motiva",
+          "access": "download",
+          "is_spatial": false,
+          "formats": "rds, tab, xlsx",
+          "keywords": "Transporte público; Demanda de passageiros; Sistemas metroferroviários; Metrô; VLT",
+          "doi": "10.60873/FK2/BPYHFB"
+        },
+        {
+          "alias": "faixa_azul_sp",
+          "title": "Trechos com Faixas Dedicadas a Motociclistas (Faixa Azul) [2022-2025]",
+          "description": "Localização dos trechos com faixas de trânsito dedicadas a motociclistas (Faixa Azul) implementadas em São Paulo no período de 2022 a 2025.",
+          "theme": "Mobilidade",
+          "region": "São Paulo",
+          "project": "faixa_azul",
+          "access": "download",
+          "is_spatial": true,
+          "formats": "geojson, gpkg, parquet",
+          "keywords": "Mobilidade urbana; Motociclistas; Faixa Azul; Políticas de mobilidade",
+          "doi": "10.60873/FK2/A4AC1I"
+        },
+        {
+          "alias": "sinistros_sp",
+          "title": "Sinistros de Trânsito [2022-2025]",
+          "description": "Sinistros de trânsito em São Paulo (SP) no período de 2022 a 2025, extraídos do InfoSiga.",
+          "theme": "Mobilidade",
+          "region": "São Paulo",
+          "project": "faixa_azul",
+          "access": "download",
+          "is_spatial": false,
+          "formats": "parquet, tab, xlsx",
+          "keywords": "Sinistros de trânsito; Segurança viária; Mobilidade urbana",
+          "doi": "10.60873/FK2/IRGJPX"
+        },
+        {
+          "alias": "_unpublished_2",
+          "title": "Rotas dos entregadores parceiros do iFood [2022-2026]",
+          "description": "Registros de velocidade e fluxo das rotas de entregas feitas pelos entregadores parceiros do iFood nas vias principais. Conjunto de dados disponibilizados a partir da parceria do CDIA com o iFood.",
+          "theme": "Mobilidade",
+          "region": "São Paulo",
+          "project": null,
+          "access": "secure_room",
+          "is_spatial": false,
+          "formats": null,
+          "keywords": null,
+          "doi": null
+        }
+      ]
+    },
+    {
+      "args": {
+        "include": "all"
+      },
+      "warning": false,
+      "value": [
+        {
+          "alias": "mortalidade_sp",
+          "title": "Indicadores de mortalidade por distrito [2010-2019]",
+          "description": "Indicadores de mortalidade (óbitos observados, esperados e risco relativo) por distrito administrativo de São Paulo, de 2010 a 2019. Considera quatro causas: diabetes, doenças cerebrovasculares, doenças isquêmicas do coração e mortalidade materna.",
+          "theme": "Saúde",
+          "region": "São Paulo",
+          "project": "mortalidade",
+          "access": "download",
+          "is_spatial": true,
+          "formats": "csv, geojson, gpkg, parquet, xlsx",
+          "keywords": "Mortalidade prematura; Mortalidade; Desigualdade urbana; Saúde pública; Mortalidade materna",
+          "doi": "10.60873/FK2/CDXI9B"
+        },
+        {
+          "alias": "qualidade_ar_mare",
+          "title": "Medições de ilhas de calor e qualidade do ar, Favela da Maré-RJ [2023]",
+          "description": "Estatísticas sobre ilhas de calor e qualidade do ar na Favela da Maré. Informações incluem: temperatura, umidade, dióxido de carbono, formaldeído (HCHO) e material particulado. Temperatura e umidade foram coletadas em diferentes turnos e dias da semana; a qualidade do ar, na última semana de cada mês (de segunda a sexta). Coletas feitas de março a setembro de 2023.",
+          "theme": "Clima e Meio Ambiente",
+          "region": "Rio de Janeiro",
+          "project": "mare",
+          "access": "download",
+          "is_spatial": true,
+          "formats": "geojson, gpkg, parquet, tab, xlsx",
+          "keywords": "Qualidade do ar; Desigualdade urbana; Urbanismo; Ilhas de calor; Habitação",
+          "doi": "10.60873/FK2/TONMVQ"
+        },
+        {
+          "alias": "pemob_anual",
+          "title": "Pesquisa Nacional de Mobilidade Urbana (PEMOB) [2019-2024]",
+          "description": "Base anual e harmonizada (formato de painel) da PEMOB entre os anos de 2019 a 2024.",
+          "theme": "Mobilidade",
+          "region": "Brasil",
+          "project": "pemob",
+          "access": "download",
+          "is_spatial": false,
+          "formats": "parquet, tab, xlsx",
+          "keywords": "Mobilidade urbana; Gestão de transportes; Transporte público; SIMU; Políticas de mobilidade",
+          "doi": "10.60873/FK2/5XUNNW"
+        },
+        {
+          "alias": "embarques_mensais",
+          "title": "Médias mensais de embarques diários [2012-2026]",
+          "description": "Média de embarques diários por mês e tipo do dia (dia útil, sábado e domingo) dos sistemas operados pela Motiva. Dados incluem Metrô Bahia, ViaQuatro, ViaMobilidade (Linhas 5, 8 e 9) e VLT Carioca.",
+          "theme": "Mobilidade",
+          "region": "Brasil",
+          "project": "motiva",
+          "access": "download",
+          "is_spatial": false,
+          "formats": "rds, tab, xlsx",
+          "keywords": "Transporte público; Demanda de passageiros; Sistemas metroferroviários; Metrô; VLT",
+          "doi": "10.60873/FK2/BPYHFB"
+        },
+        {
+          "alias": "faixa_azul_sp",
+          "title": "Trechos com Faixas Dedicadas a Motociclistas (Faixa Azul) [2022-2025]",
+          "description": "Localização dos trechos com faixas de trânsito dedicadas a motociclistas (Faixa Azul) implementadas em São Paulo no período de 2022 a 2025.",
+          "theme": "Mobilidade",
+          "region": "São Paulo",
+          "project": "faixa_azul",
+          "access": "download",
+          "is_spatial": true,
+          "formats": "geojson, gpkg, parquet",
+          "keywords": "Mobilidade urbana; Motociclistas; Faixa Azul; Políticas de mobilidade",
+          "doi": "10.60873/FK2/A4AC1I"
+        },
+        {
+          "alias": "sinistros_sp",
+          "title": "Sinistros de Trânsito [2022-2025]",
+          "description": "Sinistros de trânsito em São Paulo (SP) no período de 2022 a 2025, extraídos do InfoSiga.",
+          "theme": "Mobilidade",
+          "region": "São Paulo",
+          "project": "faixa_azul",
+          "access": "download",
+          "is_spatial": false,
+          "formats": "parquet, tab, xlsx",
+          "keywords": "Sinistros de trânsito; Segurança viária; Mobilidade urbana",
+          "doi": "10.60873/FK2/IRGJPX"
+        },
+        {
+          "alias": "_unpublished_2",
+          "title": "Rotas dos entregadores parceiros do iFood [2022-2026]",
+          "description": "Registros de velocidade e fluxo das rotas de entregas feitas pelos entregadores parceiros do iFood nas vias principais. Conjunto de dados disponibilizados a partir da parceria do CDIA com o iFood.",
+          "theme": "Mobilidade",
+          "region": "São Paulo",
+          "project": null,
+          "access": "secure_room",
+          "is_spatial": false,
+          "formats": null,
+          "keywords": null,
+          "doi": null
+        },
+        {
+          "alias": "densidade_vertical_sp",
+          "title": null,
+          "description": null,
+          "theme": null,
+          "region": null,
+          "project": null,
+          "access": null,
+          "is_spatial": false,
+          "formats": null,
+          "keywords": null,
+          "doi": "10.60873/FK2/HEK6TH"
+        },
+        {
+          "alias": "mortalidade_sp_old",
+          "title": null,
+          "description": null,
+          "theme": null,
+          "region": null,
+          "project": null,
+          "access": null,
+          "is_spatial": false,
+          "formats": null,
+          "keywords": null,
+          "doi": "10.60873/FK2/JJ8JIN"
+        }
+      ]
+    },
+    {
+      "args": {
+        "search": "PEMOB"
+      },
+      "warning": false,
+      "value": [
+        {
+          "alias": "pemob_anual",
+          "title": "Pesquisa Nacional de Mobilidade Urbana (PEMOB) [2019-2024]",
+          "description": "Base anual e harmonizada (formato de painel) da PEMOB entre os anos de 2019 a 2024.",
+          "theme": "Mobilidade",
+          "region": "Brasil",
+          "project": "pemob",
+          "access": "download",
+          "is_spatial": false,
+          "formats": "parquet, tab, xlsx",
+          "keywords": "Mobilidade urbana; Gestão de transportes; Transporte público; SIMU; Políticas de mobilidade",
+          "doi": "10.60873/FK2/5XUNNW"
+        }
+      ]
+    },
+    {
+      "args": {
+        "search": "MARÉ"
+      },
+      "warning": false,
+      "value": [
+        {
+          "alias": "qualidade_ar_mare",
+          "title": "Medições de ilhas de calor e qualidade do ar, Favela da Maré-RJ [2023]",
+          "description": "Estatísticas sobre ilhas de calor e qualidade do ar na Favela da Maré. Informações incluem: temperatura, umidade, dióxido de carbono, formaldeído (HCHO) e material particulado. Temperatura e umidade foram coletadas em diferentes turnos e dias da semana; a qualidade do ar, na última semana de cada mês (de segunda a sexta). Coletas feitas de março a setembro de 2023.",
+          "theme": "Clima e Meio Ambiente",
+          "region": "Rio de Janeiro",
+          "project": "mare",
+          "access": "download",
+          "is_spatial": true,
+          "formats": "geojson, gpkg, parquet, tab, xlsx",
+          "keywords": "Qualidade do ar; Desigualdade urbana; Urbanismo; Ilhas de calor; Habitação",
+          "doi": "10.60873/FK2/TONMVQ"
+        }
+      ]
+    },
+    {
+      "args": {
+        "search": "^sinistros|faixa"
+      },
+      "warning": false,
+      "value": [
+        {
+          "alias": "faixa_azul_sp",
+          "title": "Trechos com Faixas Dedicadas a Motociclistas (Faixa Azul) [2022-2025]",
+          "description": "Localização dos trechos com faixas de trânsito dedicadas a motociclistas (Faixa Azul) implementadas em São Paulo no período de 2022 a 2025.",
+          "theme": "Mobilidade",
+          "region": "São Paulo",
+          "project": "faixa_azul",
+          "access": "download",
+          "is_spatial": true,
+          "formats": "geojson, gpkg, parquet",
+          "keywords": "Mobilidade urbana; Motociclistas; Faixa Azul; Políticas de mobilidade",
+          "doi": "10.60873/FK2/A4AC1I"
+        },
+        {
+          "alias": "sinistros_sp",
+          "title": "Sinistros de Trânsito [2022-2025]",
+          "description": "Sinistros de trânsito em São Paulo (SP) no período de 2022 a 2025, extraídos do InfoSiga.",
+          "theme": "Mobilidade",
+          "region": "São Paulo",
+          "project": "faixa_azul",
+          "access": "download",
+          "is_spatial": false,
+          "formats": "parquet, tab, xlsx",
+          "keywords": "Sinistros de trânsito; Segurança viária; Mobilidade urbana",
+          "doi": "10.60873/FK2/IRGJPX"
+        }
+      ]
+    },
+    {
+      "args": {
+        "search": "zzz_no_match"
+      },
+      "warning": false,
+      "value": []
+    },
+    {
+      "args": {
+        "theme": "mobilidade"
+      },
+      "warning": false,
+      "value": [
+        {
+          "alias": "pemob_anual",
+          "title": "Pesquisa Nacional de Mobilidade Urbana (PEMOB) [2019-2024]",
+          "description": "Base anual e harmonizada (formato de painel) da PEMOB entre os anos de 2019 a 2024.",
+          "theme": "Mobilidade",
+          "region": "Brasil",
+          "project": "pemob",
+          "access": "download",
+          "is_spatial": false,
+          "formats": "parquet, tab, xlsx",
+          "keywords": "Mobilidade urbana; Gestão de transportes; Transporte público; SIMU; Políticas de mobilidade",
+          "doi": "10.60873/FK2/5XUNNW"
+        },
+        {
+          "alias": "embarques_mensais",
+          "title": "Médias mensais de embarques diários [2012-2026]",
+          "description": "Média de embarques diários por mês e tipo do dia (dia útil, sábado e domingo) dos sistemas operados pela Motiva. Dados incluem Metrô Bahia, ViaQuatro, ViaMobilidade (Linhas 5, 8 e 9) e VLT Carioca.",
+          "theme": "Mobilidade",
+          "region": "Brasil",
+          "project": "motiva",
+          "access": "download",
+          "is_spatial": false,
+          "formats": "rds, tab, xlsx",
+          "keywords": "Transporte público; Demanda de passageiros; Sistemas metroferroviários; Metrô; VLT",
+          "doi": "10.60873/FK2/BPYHFB"
+        },
+        {
+          "alias": "faixa_azul_sp",
+          "title": "Trechos com Faixas Dedicadas a Motociclistas (Faixa Azul) [2022-2025]",
+          "description": "Localização dos trechos com faixas de trânsito dedicadas a motociclistas (Faixa Azul) implementadas em São Paulo no período de 2022 a 2025.",
+          "theme": "Mobilidade",
+          "region": "São Paulo",
+          "project": "faixa_azul",
+          "access": "download",
+          "is_spatial": true,
+          "formats": "geojson, gpkg, parquet",
+          "keywords": "Mobilidade urbana; Motociclistas; Faixa Azul; Políticas de mobilidade",
+          "doi": "10.60873/FK2/A4AC1I"
+        },
+        {
+          "alias": "sinistros_sp",
+          "title": "Sinistros de Trânsito [2022-2025]",
+          "description": "Sinistros de trânsito em São Paulo (SP) no período de 2022 a 2025, extraídos do InfoSiga.",
+          "theme": "Mobilidade",
+          "region": "São Paulo",
+          "project": "faixa_azul",
+          "access": "download",
+          "is_spatial": false,
+          "formats": "parquet, tab, xlsx",
+          "keywords": "Sinistros de trânsito; Segurança viária; Mobilidade urbana",
+          "doi": "10.60873/FK2/IRGJPX"
+        }
+      ]
+    },
+    {
+      "args": {
+        "region": "brasil"
+      },
+      "warning": false,
+      "value": [
+        {
+          "alias": "pemob_anual",
+          "title": "Pesquisa Nacional de Mobilidade Urbana (PEMOB) [2019-2024]",
+          "description": "Base anual e harmonizada (formato de painel) da PEMOB entre os anos de 2019 a 2024.",
+          "theme": "Mobilidade",
+          "region": "Brasil",
+          "project": "pemob",
+          "access": "download",
+          "is_spatial": false,
+          "formats": "parquet, tab, xlsx",
+          "keywords": "Mobilidade urbana; Gestão de transportes; Transporte público; SIMU; Políticas de mobilidade",
+          "doi": "10.60873/FK2/5XUNNW"
+        },
+        {
+          "alias": "embarques_mensais",
+          "title": "Médias mensais de embarques diários [2012-2026]",
+          "description": "Média de embarques diários por mês e tipo do dia (dia útil, sábado e domingo) dos sistemas operados pela Motiva. Dados incluem Metrô Bahia, ViaQuatro, ViaMobilidade (Linhas 5, 8 e 9) e VLT Carioca.",
+          "theme": "Mobilidade",
+          "region": "Brasil",
+          "project": "motiva",
+          "access": "download",
+          "is_spatial": false,
+          "formats": "rds, tab, xlsx",
+          "keywords": "Transporte público; Demanda de passageiros; Sistemas metroferroviários; Metrô; VLT",
+          "doi": "10.60873/FK2/BPYHFB"
+        }
+      ]
+    },
+    {
+      "args": {
+        "project": "pemob"
+      },
+      "warning": false,
+      "value": [
+        {
+          "alias": "pemob_anual",
+          "title": "Pesquisa Nacional de Mobilidade Urbana (PEMOB) [2019-2024]",
+          "description": "Base anual e harmonizada (formato de painel) da PEMOB entre os anos de 2019 a 2024.",
+          "theme": "Mobilidade",
+          "region": "Brasil",
+          "project": "pemob",
+          "access": "download",
+          "is_spatial": false,
+          "formats": "parquet, tab, xlsx",
+          "keywords": "Mobilidade urbana; Gestão de transportes; Transporte público; SIMU; Políticas de mobilidade",
+          "doi": "10.60873/FK2/5XUNNW"
+        }
+      ]
+    },
+    {
+      "args": {
+        "spatial": true
+      },
+      "warning": false,
+      "value": [
+        {
+          "alias": "mortalidade_sp",
+          "title": "Indicadores de mortalidade por distrito [2010-2019]",
+          "description": "Indicadores de mortalidade (óbitos observados, esperados e risco relativo) por distrito administrativo de São Paulo, de 2010 a 2019. Considera quatro causas: diabetes, doenças cerebrovasculares, doenças isquêmicas do coração e mortalidade materna.",
+          "theme": "Saúde",
+          "region": "São Paulo",
+          "project": "mortalidade",
+          "access": "download",
+          "is_spatial": true,
+          "formats": "csv, geojson, gpkg, parquet, xlsx",
+          "keywords": "Mortalidade prematura; Mortalidade; Desigualdade urbana; Saúde pública; Mortalidade materna",
+          "doi": "10.60873/FK2/CDXI9B"
+        },
+        {
+          "alias": "qualidade_ar_mare",
+          "title": "Medições de ilhas de calor e qualidade do ar, Favela da Maré-RJ [2023]",
+          "description": "Estatísticas sobre ilhas de calor e qualidade do ar na Favela da Maré. Informações incluem: temperatura, umidade, dióxido de carbono, formaldeído (HCHO) e material particulado. Temperatura e umidade foram coletadas em diferentes turnos e dias da semana; a qualidade do ar, na última semana de cada mês (de segunda a sexta). Coletas feitas de março a setembro de 2023.",
+          "theme": "Clima e Meio Ambiente",
+          "region": "Rio de Janeiro",
+          "project": "mare",
+          "access": "download",
+          "is_spatial": true,
+          "formats": "geojson, gpkg, parquet, tab, xlsx",
+          "keywords": "Qualidade do ar; Desigualdade urbana; Urbanismo; Ilhas de calor; Habitação",
+          "doi": "10.60873/FK2/TONMVQ"
+        },
+        {
+          "alias": "faixa_azul_sp",
+          "title": "Trechos com Faixas Dedicadas a Motociclistas (Faixa Azul) [2022-2025]",
+          "description": "Localização dos trechos com faixas de trânsito dedicadas a motociclistas (Faixa Azul) implementadas em São Paulo no período de 2022 a 2025.",
+          "theme": "Mobilidade",
+          "region": "São Paulo",
+          "project": "faixa_azul",
+          "access": "download",
+          "is_spatial": true,
+          "formats": "geojson, gpkg, parquet",
+          "keywords": "Mobilidade urbana; Motociclistas; Faixa Azul; Políticas de mobilidade",
+          "doi": "10.60873/FK2/A4AC1I"
+        }
+      ]
+    },
+    {
+      "args": {
+        "spatial": false
+      },
+      "warning": false,
+      "value": [
+        {
+          "alias": "pemob_anual",
+          "title": "Pesquisa Nacional de Mobilidade Urbana (PEMOB) [2019-2024]",
+          "description": "Base anual e harmonizada (formato de painel) da PEMOB entre os anos de 2019 a 2024.",
+          "theme": "Mobilidade",
+          "region": "Brasil",
+          "project": "pemob",
+          "access": "download",
+          "is_spatial": false,
+          "formats": "parquet, tab, xlsx",
+          "keywords": "Mobilidade urbana; Gestão de transportes; Transporte público; SIMU; Políticas de mobilidade",
+          "doi": "10.60873/FK2/5XUNNW"
+        },
+        {
+          "alias": "embarques_mensais",
+          "title": "Médias mensais de embarques diários [2012-2026]",
+          "description": "Média de embarques diários por mês e tipo do dia (dia útil, sábado e domingo) dos sistemas operados pela Motiva. Dados incluem Metrô Bahia, ViaQuatro, ViaMobilidade (Linhas 5, 8 e 9) e VLT Carioca.",
+          "theme": "Mobilidade",
+          "region": "Brasil",
+          "project": "motiva",
+          "access": "download",
+          "is_spatial": false,
+          "formats": "rds, tab, xlsx",
+          "keywords": "Transporte público; Demanda de passageiros; Sistemas metroferroviários; Metrô; VLT",
+          "doi": "10.60873/FK2/BPYHFB"
+        },
+        {
+          "alias": "sinistros_sp",
+          "title": "Sinistros de Trânsito [2022-2025]",
+          "description": "Sinistros de trânsito em São Paulo (SP) no período de 2022 a 2025, extraídos do InfoSiga.",
+          "theme": "Mobilidade",
+          "region": "São Paulo",
+          "project": "faixa_azul",
+          "access": "download",
+          "is_spatial": false,
+          "formats": "parquet, tab, xlsx",
+          "keywords": "Sinistros de trânsito; Segurança viária; Mobilidade urbana",
+          "doi": "10.60873/FK2/IRGJPX"
+        }
+      ]
+    },
+    {
+      "args": {
+        "search": "sinistros",
+        "spatial": false,
+        "include": "all"
+      },
+      "warning": false,
+      "value": [
+        {
+          "alias": "sinistros_sp",
+          "title": "Sinistros de Trânsito [2022-2025]",
+          "description": "Sinistros de trânsito em São Paulo (SP) no período de 2022 a 2025, extraídos do InfoSiga.",
+          "theme": "Mobilidade",
+          "region": "São Paulo",
+          "project": "faixa_azul",
+          "access": "download",
+          "is_spatial": false,
+          "formats": "parquet, tab, xlsx",
+          "keywords": "Sinistros de trânsito; Segurança viária; Mobilidade urbana",
+          "doi": "10.60873/FK2/IRGJPX"
+        }
+      ]
+    }
+  ],
+  "list_resources": [
+    {
+      "args": {
+        "dataset": "mortalidade_sp"
+      },
+      "warning": false,
+      "value": [
+        {
+          "resource": "distritos",
+          "title": "Distritos com indicadores de mortalidade",
+          "is_spatial": true,
+          "years": null,
+          "formats": "geojson, gpkg, parquet",
+          "default": true
+        },
+        {
+          "resource": "recorte_2019",
+          "title": "Recorte de 2019 por distrito e faixa etária",
+          "is_spatial": false,
+          "years": "2019",
+          "formats": "csv, parquet, xlsx",
+          "default": false
+        }
+      ]
+    },
+    {
+      "args": {
+        "dataset": "qualidade_ar_mare"
+      },
+      "warning": false,
+      "value": [
+        {
+          "resource": "dados",
+          "title": "Medições de qualidade do ar",
+          "is_spatial": false,
+          "years": null,
+          "formats": "parquet, tab, xlsx",
+          "default": true
+        },
+        {
+          "resource": "pontos",
+          "title": "Pontos das medições de qualidade do ar",
+          "is_spatial": true,
+          "years": null,
+          "formats": "geojson, gpkg, parquet",
+          "default": false
+        }
+      ]
+    },
+    {
+      "args": {
+        "dataset": "pemob_anual"
+      },
+      "warning": false,
+      "value": [
+        {
+          "resource": "dados",
+          "title": "Bases anuais da PEMOB",
+          "is_spatial": false,
+          "years": "2019, 2020, 2021, 2022, 2023, 2024",
+          "formats": "parquet, tab, xlsx",
+          "default": true
+        }
+      ]
+    },
+    {
+      "args": {
+        "dataset": "embarques_mensais"
+      },
+      "warning": false,
+      "value": [
+        {
+          "resource": "dados",
+          "title": "Media diaria de embarques",
+          "is_spatial": false,
+          "years": null,
+          "formats": "rds, tab, xlsx",
+          "default": true
+        }
+      ]
+    },
+    {
+      "args": {
+        "dataset": "faixa_azul_sp"
+      },
+      "warning": false,
+      "value": [
+        {
+          "resource": "dados",
+          "title": "Faixa Azul",
+          "is_spatial": true,
+          "years": null,
+          "formats": "geojson, gpkg, parquet",
+          "default": true
+        }
+      ]
+    },
+    {
+      "args": {
+        "dataset": "sinistros_sp"
+      },
+      "warning": false,
+      "value": [
+        {
+          "resource": "dados",
+          "title": "Sinistros",
+          "is_spatial": false,
+          "years": null,
+          "formats": "parquet, tab, xlsx",
+          "default": true
+        }
+      ]
+    },
+    {
+      "args": {
+        "dataset": "_unpublished_2"
+      },
+      "error": true
+    },
+    {
+      "args": {
+        "dataset": "densidade_vertical_sp"
+      },
+      "error": true
+    },
+    {
+      "args": {
+        "dataset": "mortalidade_sp_old"
+      },
+      "error": true
+    },
+    {
+      "args": {
+        "dataset": "nope"
+      },
+      "error": true
+    }
+  ],
+  "list_projects": [
+    {
+      "args": {},
+      "warning": false,
+      "value": [
+        {
+          "project": "itbi",
+          "title": "Imposto sobre Transmissão de Bens Imóveis (ITBI)",
+          "repo_url": null,
+          "visibility": null,
+          "n_datasets": 1,
+          "datasets": "itbi_sp"
+        },
+        {
+          "project": "mortalidade",
+          "title": "Mortalidade prematura por distrito",
+          "repo_url": null,
+          "visibility": null,
+          "n_datasets": 1,
+          "datasets": "mortalidade_sp"
+        },
+        {
+          "project": "mare",
+          "title": "Ilhas de calor e qualidade do ar na Favela da Maré",
+          "repo_url": null,
+          "visibility": null,
+          "n_datasets": 3,
+          "datasets": "ilhas_calor_mare, qualidade_ar_mare, areas_coleta_mare"
+        },
+        {
+          "project": "pemob",
+          "title": "Pesquisa Nacional de Mobilidade Urbana (PEMOB)",
+          "repo_url": "https://github.com/inspercidades/data-pemob",
+          "visibility": "public",
+          "n_datasets": 2,
+          "datasets": "pemob_anual, pemob_harmonizada"
+        },
+        {
+          "project": "motiva",
+          "title": "Embarques nas estações operadas pela Motiva",
+          "repo_url": "https://github.com/inspercidades/pipeline-motiva",
+          "visibility": "private",
+          "n_datasets": 6,
+          "datasets": "embarques_hora, embarques_diarios, embarques_mensais, embarques_integracao, linhas_motiva, estacoes_motiva"
+        },
+        {
+          "project": "faixa_azul",
+          "title": "Faixa Azul e sinistros de trânsito",
+          "repo_url": "https://github.com/inspercidades/faixa-azul",
+          "visibility": "public",
+          "n_datasets": 3,
+          "datasets": "faixa_azul_sp, sinistros_sp, sinistros_via_sp"
+        }
+      ]
+    },
+    {
+      "args": {
+        "project": "MARÉ"
+      },
+      "warning": false,
+      "value": [
+        {
+          "project": "mare",
+          "title": "Ilhas de calor e qualidade do ar na Favela da Maré",
+          "repo_url": null,
+          "visibility": null,
+          "n_datasets": 3,
+          "datasets": "ilhas_calor_mare, qualidade_ar_mare, areas_coleta_mare"
+        }
+      ]
+    },
+    {
+      "args": {
+        "project": "pemob"
+      },
+      "warning": false,
+      "value": [
+        {
+          "project": "pemob",
+          "title": "Pesquisa Nacional de Mobilidade Urbana (PEMOB)",
+          "repo_url": "https://github.com/inspercidades/data-pemob",
+          "visibility": "public",
+          "n_datasets": 2,
+          "datasets": "pemob_anual, pemob_harmonizada"
+        }
+      ]
+    },
+    {
+      "args": {
+        "project": "zzz"
+      },
+      "warning": false,
+      "value": []
+    }
+  ],
+  "resolve_dataset": [
+    {
+      "args": {
+        "x": "mortalidade_sp"
+      },
+      "warning": false,
+      "value": "10.60873/FK2/CDXI9B"
+    },
+    {
+      "args": {
+        "x": "qualidade_ar_mare"
+      },
+      "warning": false,
+      "value": "10.60873/FK2/TONMVQ"
+    },
+    {
+      "args": {
+        "x": "pemob_anual"
+      },
+      "warning": false,
+      "value": "10.60873/FK2/5XUNNW"
+    },
+    {
+      "args": {
+        "x": "embarques_mensais"
+      },
+      "warning": false,
+      "value": "10.60873/FK2/BPYHFB"
+    },
+    {
+      "args": {
+        "x": "faixa_azul_sp"
+      },
+      "warning": false,
+      "value": "10.60873/FK2/A4AC1I"
+    },
+    {
+      "args": {
+        "x": "sinistros_sp"
+      },
+      "warning": false,
+      "value": "10.60873/FK2/IRGJPX"
+    },
+    {
+      "args": {
+        "x": "_unpublished_2"
+      },
+      "error": true
+    },
+    {
+      "args": {
+        "x": "densidade_vertical_sp"
+      },
+      "error": true
+    },
+    {
+      "args": {
+        "x": "mortalidade_sp_old"
+      },
+      "error": true
+    },
+    {
+      "args": {
+        "x": "10.60873/FK2/TOXCRF"
+      },
+      "warning": false,
+      "value": "10.60873/FK2/TOXCRF"
+    },
+    {
+      "args": {
+        "x": "10.48808/FK2/7A3HSJ"
+      },
+      "warning": false,
+      "value": "10.48808/FK2/7A3HSJ"
+    },
+    {
+      "args": {
+        "x": "10.60873/"
+      },
+      "warning": false,
+      "value": "10.60873/"
+    },
+    {
+      "args": {
+        "x": "https://doi.org/10.60873/FK2/TOXCRF"
+      },
+      "warning": false,
+      "value": "10.60873/FK2/TOXCRF"
+    },
+    {
+      "args": {
+        "x": "https://doi.org/10.60873/FK2/TOXCRF/"
+      },
+      "warning": false,
+      "value": "10.60873/FK2/TOXCRF"
+    },
+    {
+      "args": {
+        "x": "http://doi.org/10.48808/FK2/7A3HSJ"
+      },
+      "warning": false,
+      "value": "10.48808/FK2/7A3HSJ"
+    },
+    {
+      "args": {
+        "x": "HTTPS://doi.org/10.60873/FK2/TOXCRF"
+      },
+      "error": true
+    },
+    {
+      "args": {
+        "x": "https://dataverse.datascience.insper.edu.br/dataset.xhtml?persistentId=doi:10.60873/FK2/TOXCRF"
+      },
+      "warning": false,
+      "value": "10.60873/FK2/TOXCRF"
+    },
+    {
+      "args": {
+        "x": "https://dataverse.datascience.insper.edu.br/dataset.xhtml?persistentId=doi:10.60873/FK2/TOXCRF&version=1.0"
+      },
+      "warning": false,
+      "value": "10.60873/FK2/TOXCRF"
+    },
+    {
+      "args": {
+        "x": "doi:10.60873/FK2/TOXCRF"
+      },
+      "warning": false,
+      "value": "10.60873/FK2/TOXCRF"
+    },
+    {
+      "args": {
+        "x": "DOI:10.60873/FK2/TOXCRF"
+      },
+      "warning": false,
+      "value": "10.60873/FK2/TOXCRF"
+    },
+    {
+      "args": {
+        "x": "10.7910/DVN/ABCDEF"
+      },
+      "error": true
+    },
+    {
+      "args": {
+        "x": "https://doi.org/10.7910/DVN/ABCDEF"
+      },
+      "error": true
+    },
+    {
+      "args": {
+        "x": ""
+      },
+      "error": true
+    },
+    {
+      "args": {
+        "x": "not_a_dataset"
+      },
+      "error": true
+    }
+  ],
+  "select_dv_file": [
+    {
+      "args": {
+        "file_names": ["README.txt", "Documentacao.xlsx", "pemob_2022.parquet", "pemob_2022.tab", "pemob_2023.parquet", "pemob_2023.tab", "pemob_2023.xlsx"],
+        "filename": "pemob_2023.tab"
+      },
+      "warning": false,
+      "value": "pemob_2023.tab"
+    },
+    {
+      "args": {
+        "file_names": ["README.txt", "Documentacao.xlsx", "pemob_2022.parquet", "pemob_2022.tab", "pemob_2023.parquet", "pemob_2023.tab", "pemob_2023.xlsx"],
+        "filename": "missing.csv"
+      },
+      "error": true
+    },
+    {
+      "args": {
+        "file_names": ["README.txt", "Documentacao.xlsx", "pemob_2022.parquet", "pemob_2022.tab", "pemob_2023.parquet", "pemob_2023.tab", "pemob_2023.xlsx"],
+        "filename": "README.txt"
+      },
+      "warning": false,
+      "value": "README.txt"
+    },
+    {
+      "args": {
+        "file_names": ["README.txt", "Documentacao.xlsx", "pemob_2022.parquet", "pemob_2022.tab", "pemob_2023.parquet", "pemob_2023.tab", "pemob_2023.xlsx"],
+        "year": 2023,
+        "prefer": ["tab", "parquet"]
+      },
+      "warning": false,
+      "value": "pemob_2023.tab"
+    },
+    {
+      "args": {
+        "file_names": ["README.txt", "Documentacao.xlsx", "pemob_2022.parquet", "pemob_2022.tab", "pemob_2023.parquet", "pemob_2023.tab", "pemob_2023.xlsx"],
+        "year": "2022",
+        "prefer": ["xlsx", "parquet"]
+      },
+      "warning": false,
+      "value": "pemob_2022.parquet"
+    },
+    {
+      "args": {
+        "file_names": ["README.txt", "Documentacao.xlsx", "pemob_2022.parquet", "pemob_2022.tab", "pemob_2023.parquet", "pemob_2023.tab", "pemob_2023.xlsx"],
+        "year": 1999,
+        "prefer": ["tab"]
+      },
+      "error": true
+    },
+    {
+      "args": {
+        "file_names": ["README.txt", "Documentacao.xlsx", "pemob_2022.parquet", "pemob_2022.tab", "pemob_2023.parquet", "pemob_2023.tab", "pemob_2023.xlsx"],
+        "prefer": ["tab"]
+      },
+      "warning": true,
+      "value": "pemob_2022.tab"
+    },
+    {
+      "args": {
+        "file_names": ["README.txt", "Documentacao.xlsx", "pemob_2022.parquet", "pemob_2022.tab", "pemob_2023.parquet", "pemob_2023.tab", "pemob_2023.xlsx"],
+        "prefer": ["tab"],
+        "strict": true
+      },
+      "error": true
+    },
+    {
+      "args": {
+        "file_names": ["README.txt", "Documentacao.xlsx", "pemob_2022.parquet", "pemob_2022.tab", "pemob_2023.parquet", "pemob_2023.tab", "pemob_2023.xlsx"],
+        "prefer": ["xlsx"],
+        "strict": true
+      },
+      "warning": false,
+      "value": "pemob_2023.xlsx"
+    },
+    {
+      "args": {
+        "file_names": ["README.txt", "Documentacao.xlsx", "pemob_2022.parquet", "pemob_2022.tab", "pemob_2023.parquet", "pemob_2023.tab", "pemob_2023.xlsx"],
+        "prefer": ["gpkg"]
+      },
+      "warning": true,
+      "value": "pemob_2022.parquet"
+    },
+    {
+      "args": {
+        "file_names": ["README.txt", "Documentacao.xlsx", "pemob_2022.parquet", "pemob_2022.tab", "pemob_2023.parquet", "pemob_2023.tab", "pemob_2023.xlsx"],
+        "prefer": ["gpkg"],
+        "strict": true
+      },
+      "error": true
+    },
+    {
+      "args": {
+        "file_names": ["README.txt", "Documentacao.xlsx", "pemob_2022.parquet", "pemob_2022.tab", "pemob_2023.parquet", "pemob_2023.tab", "pemob_2023.xlsx"],
+        "file_pattern": "2022\\.tab$",
+        "prefer": ["parquet"]
+      },
+      "warning": false,
+      "value": "pemob_2022.tab"
+    },
+    {
+      "args": {
+        "file_names": ["README.txt", "Documentacao.xlsx", "pemob_2022.parquet", "pemob_2022.tab", "pemob_2023.parquet", "pemob_2023.tab", "pemob_2023.xlsx"],
+        "file_pattern": "^zzz",
+        "prefer": ["tab"]
+      },
+      "error": true
+    },
+    {
+      "args": {
+        "file_names": ["README.txt", "Documentacao.xlsx", "pemob_2022.parquet", "pemob_2022.tab", "pemob_2023.parquet", "pemob_2023.tab", "pemob_2023.xlsx"],
+        "file_pattern": "[",
+        "prefer": ["tab"]
+      },
+      "error": true
+    },
+    {
+      "args": {
+        "file_names": ["dados.csv.gz", "dados.RDS", "mapa.GPKG", "metadados.csv", "foto.png"],
+        "prefer": ["gpkg", "csv"]
+      },
+      "warning": false,
+      "value": "mapa.GPKG"
+    },
+    {
+      "args": {
+        "file_names": ["dados.csv.gz", "dados.RDS", "mapa.GPKG", "metadados.csv", "foto.png"],
+        "prefer": ["csv", "gpkg"]
+      },
+      "warning": false,
+      "value": "dados.csv.gz"
+    },
+    {
+      "args": {
+        "file_names": ["dados.csv.gz", "dados.RDS", "mapa.GPKG", "metadados.csv", "foto.png"],
+        "prefer": ["csv"],
+        "file_pattern": "^dados"
+      },
+      "warning": false,
+      "value": "dados.csv.gz"
+    },
+    {
+      "args": {
+        "file_names": ["Documentacao.xlsx", "Metadados - X.xlsx"],
+        "prefer": ["xlsx"]
+      },
+      "error": true
+    },
+    {
+      "args": {
+        "file_names": ["Documentacao.xlsx", "dados.xlsx"],
+        "prefer": ["xlsx"]
+      },
+      "warning": false,
+      "value": "dados.xlsx"
+    },
+    {
+      "args": {
+        "file_names": ["README.txt", "notes.pdf"],
+        "prefer": ["tab"]
+      },
+      "error": true
+    },
+    {
+      "args": {
+        "file_names": [],
+        "prefer": ["tab"]
+      },
+      "error": true
+    }
+  ]
+}

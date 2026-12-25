@@ -38,6 +38,7 @@ data-raw/projects.csv       <- project -> repo URL, visibility
 data-raw/retired.csv        <- aliases that no longer resolve
 data-raw/TODO.md            <- deposit and catalog backlog awaiting others
 data-raw/dataverse_monitor.R <- daily Dataverse check on a Mac (launchd): status, downloads, report
+python/                     <- Python client; reads the same registry (see data-raw/python-port-roadmap.md)
 data-raw/_template/         <- skeleton pipeline (download -> clean -> validate -> export) for new datasets
 data-raw/simu-pemob/        <- in-progress PEMOB simulation pipeline
 R/list_datasets.R           <- list_datasets()
@@ -112,7 +113,8 @@ registry PR therefore publishes it to every installed version. Both files
 wrap their entries as `{"schema_version": 1, "datasets": {...}}` (and
 `"projects"`). An installed version ignores a remote file whose
 `schema_version` is newer than `registry_schema_version` in `R/utils.R`, so
-bump it (and the copy in `build_registry.R`) only when older code would
+bump it (and the copies in `build_registry.R` and
+`python/src/inspercidados/_registry.py`) only when older code would
 misread an entry. Additive fields need no bump. `R CMD check` and the test
 suite always use the shipped copy; `options(inspercidados.registry =
 "bundled")` does the same for users.
@@ -295,6 +297,21 @@ named list of Dataverse metadata (title, description, authors, DOI, URL, year).
 - `DESCRIPTION` has complete `Title`, `Description`, proper `Authors@R`
 - No internet calls in tests — use `testthat::skip_if_offline()` or mock
 - `R CMD check` passes with 0 errors, 0 warnings, 0 notes (except maintainer note)
+
+## Python client
+
+`python/` holds a Python package with the same functions and names. It is a
+consumer only, so the registry is still built in R. The bundled JSON is copied
+from `inst/` at build time and ignored by git. `python/tests/fixtures/golden.json`
+records what R returns for a frozen registry. When a function that Python also
+has changes behavior in R, rerun `python/tests/fixtures/make_golden.R` and
+update Python in the same PR.
+
+```bash
+cd python
+uv run pytest
+uv run ruff check . && uv run ruff format .
+```
 
 ## Development Commands
 

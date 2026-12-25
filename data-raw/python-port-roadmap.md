@@ -490,7 +490,9 @@ the same metadata.
 
 ### Step 4: Dataverse verification and release
 
-Starts when `/api/info/version` answers 200 again.
+Starts when `/api/info/version` answers 200 again. GitHub-hosted runners get
+HTTP 403 from Insper Dataverse (issue #31), so run the live checks from a machine
+with access.
 
 - Record real Insper responses and replace the `demo.dataverse.org` fixtures.
 - Confirm `format=original`, the 404 of a withdrawn deposit, and `gbrecs=true`

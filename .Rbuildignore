@@ -19,3 +19,4 @@
 ^pkgdown$
 ^vignettes/articles$
 ^cran-comments[.]md$
+^python$
