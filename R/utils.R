@@ -567,6 +567,12 @@ read_binary_dv_file <- function(filename, doi_url, server, reader) {
   return(reader(tmp))
 }
 
+# readxl guesses column types from the first 1,000 rows and turns later values
+# of another type into NA. Guess from every row an Excel sheet can hold.
+read_excel_file <- function(path, sheet = NULL) {
+  return(readxl::read_excel(path, sheet = sheet, guess_max = 1048576))
+}
+
 # File type -> function(path) that reads a local copy of the file. Used for
 # Dataverse files and for files served from a GitHub release.
 .path_readers <- list(
@@ -586,7 +592,7 @@ read_binary_dv_file <- function(filename, doi_url, server, reader) {
   parquet = function(path) arrow::read_parquet(path),
   geojson = function(path) sf::st_read(path, quiet = TRUE),
   gpkg = function(path) sf::st_read(path, quiet = TRUE),
-  xlsx = function(path) readxl::read_excel(path)
+  xlsx = function(path) read_excel_file(path)
 )
 
 # Suggested package each file type needs, checked before downloading.
@@ -703,7 +709,7 @@ docs_reader <- function(target) {
   return(function(path) {
     sheets <- readxl::excel_sheets(path)
     sheet <- if (sheet_name %in% sheets) sheet_name else 1L
-    return(readxl::read_excel(path, sheet = sheet))
+    return(read_excel_file(path, sheet = sheet))
   })
 }
 

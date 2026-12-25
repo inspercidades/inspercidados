@@ -1,3 +1,7 @@
+# inspercidados 0.7.2
+
+- Fixed `get_dataset(format = "xlsx")` returning empty columns when their text starts after row 1,000. The known cases are `turno_do_dia` and `mes` in `ilhas_calor_mare`, and `mes` in `qualidade_ar_mare`.
+
 # inspercidados 0.7.1
 
 - Fixed `query_dataset()` for spatial datasets whose parquet files DuckDB refused to open with "Geoparquet metadata does not have a version".
