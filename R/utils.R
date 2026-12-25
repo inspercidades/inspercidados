@@ -840,6 +840,9 @@ duckdb_connection <- function() {
       DBI::dbExecute(con, "LOAD httpfs")
     }
   )
+  # Some deposited GeoParquet files lack the version DuckDB requires. Reading
+  # geometry as plain WKB bytes skips that check.
+  DBI::dbExecute(con, "SET enable_geoparquet_conversion = false")
   .duckdb_cache$con <- con
   reg.finalizer(
     .duckdb_cache,
