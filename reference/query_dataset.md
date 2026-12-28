@@ -35,8 +35,8 @@ query_dataset(dataset, ..., resource = NULL, year = NULL)
 
 - year:
 
-  An integer or character year used to keep a single annual file. When
-  `NULL`, every annual file is included.
+  A four-digit year used to keep a single annual file. When `NULL`,
+  every annual file is included.
 
 ## Value
 

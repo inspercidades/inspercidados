@@ -27,6 +27,8 @@ get_dataverse(
 
   Optional selectors passed to the same file-picking logic used by
   [`get_dataset()`](https://inspercidades.github.io/inspercidados/reference/get_dataset.md).
+  `year` must have four digits. For a range in a file name, use
+  `file_pattern = "2019-2024"`.
 
 - files:
 

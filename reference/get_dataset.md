@@ -39,8 +39,8 @@ get_dataset(
 
 - year:
 
-  An integer or character year used to filter files when a dataset
-  contains several annual files (e.g. `year = 2023`).
+  A four-digit year used to filter files when a dataset contains several
+  annual files (e.g. `year = 2023`).
 
 - format:
 

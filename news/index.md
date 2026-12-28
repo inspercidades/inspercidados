@@ -1,5 +1,21 @@
 # Changelog
 
+## inspercidados 0.7.3
+
+- Fixed `year` matching part of a year in
+  [`get_dataset()`](https://inspercidades.github.io/inspercidados/reference/get_dataset.md),
+  [`query_dataset()`](https://inspercidades.github.io/inspercidados/reference/query_dataset.md),
+  and
+  [`get_dataverse()`](https://inspercidades.github.io/inspercidados/reference/get_dataverse.md).
+  `year = 20` matched the files of every year since 2000. It must now
+  have four digits.
+- Fixed
+  [`list_datasets()`](https://inspercidades.github.io/inspercidados/reference/list_datasets.md)
+  treating any `spatial` value other than `TRUE`, such as `1` or
+  `"yes"`, as `FALSE`. `spatial` must now be `TRUE`, `FALSE`, or `NULL`.
+- Fixed `cite_dataset(format = "bibtex")` for datasets with several
+  authors, which are now separated by `and` instead of semicolons.
+
 ## inspercidados 0.7.2
 
 - Fixed `get_dataset(format = "xlsx")` returning empty columns when

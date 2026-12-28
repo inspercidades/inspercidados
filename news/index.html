@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">inspercidados</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -42,6 +42,12 @@
       <small>Source: <a href="https://github.com/inspercidades/inspercidados/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.7.3" id="inspercidados-073">inspercidados 0.7.3<a class="anchor" aria-label="anchor" href="#inspercidados-073"></a></h2>
+<ul><li>Fixed <code>year</code> matching part of a year in <code><a href="../reference/get_dataset.html">get_dataset()</a></code>, <code><a href="../reference/query_dataset.html">query_dataset()</a></code>, and <code><a href="../reference/get_dataverse.html">get_dataverse()</a></code>. <code>year = 20</code> matched the files of every year since 2000. It must now have four digits.</li>
+<li>Fixed <code><a href="../reference/list_datasets.html">list_datasets()</a></code> treating any <code>spatial</code> value other than <code>TRUE</code>, such as <code>1</code> or <code>"yes"</code>, as <code>FALSE</code>. <code>spatial</code> must now be <code>TRUE</code>, <code>FALSE</code>, or <code>NULL</code>.</li>
+<li>Fixed <code>cite_dataset(format = "bibtex")</code> for datasets with several authors, which are now separated by <code>and</code> instead of semicolons.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.7.2" id="inspercidados-072">inspercidados 0.7.2<a class="anchor" aria-label="anchor" href="#inspercidados-072"></a></h2>
 <ul><li>Fixed <code>get_dataset(format = "xlsx")</code> returning empty columns when their text starts after row 1,000. The known cases are <code>turno_do_dia</code> and <code>mes</code> in <code>ilhas_calor_mare</code>, and <code>mes</code> in <code>qualidade_ar_mare</code>.</li>
