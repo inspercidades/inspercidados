@@ -90,10 +90,10 @@ def github(monkeypatch):
     """Serve small files in place of GitHub and record the requested URLs."""
     urls = []
 
-    def urlopen(url, timeout=None):
+    def urlopen(request, timeout=None):
         assert timeout
-        urls.append(url)
-        return Response(content(url))
+        urls.append(request.full_url)
+        return Response(content(request.full_url))
 
     registry = {"datasets.json": REGISTRY, "projects.json": {}}
     monkeypatch.setattr(_registry, "_cache", {"bundled": registry})
@@ -163,12 +163,6 @@ def test_one_file_with_special_characters(github):
 def test_errors_come_before_downloads(github, args, error, message):
     with pytest.raises(error, match=message):
         get_dataset(**{"dataset": "exemplo", "resource": "tabela", **args})
-    assert github == []
-
-
-def test_dataverse_resources_are_not_downloaded_yet(github):
-    with pytest.raises(InspercidadosError, match="Insper Dataverse"):
-        get_dataset("exemplo")
     assert github == []
 
 
@@ -243,10 +237,12 @@ def test_docs_sheet(tmp_path, target, column):
 
 
 def test_docs_without_a_workbook(github):
-    with pytest.warns(UserWarning, match='"test-tag" has no documentation'):
+    with pytest.warns(UserWarning, match='"test-tag" has no documentation') as caught:
         out = get_dataset("exemplo", resource="sem_dicionario", docs=True)
     assert out["docs"] is None
     assert len(out["data"]) == 1
+    # The warning points at the call, not at the package.
+    assert caught[0].filename == __file__
 
 
 # Optional packages -----------------------------------------------------------
@@ -319,7 +315,12 @@ def test_spatial(tmp_path, name):
     assert out.crs == 4326
 
 
-@pytest.mark.parametrize("name", ["a.rds", "a.xls", "a.txt.gz", "README"])
+@pytest.mark.parametrize("name", ["a.xls", "a.txt.gz", "README"])
 def test_unsupported_types(name):
     with pytest.raises(InspercidadosError, match=f'Unsupported .*"{name}"'):
         reader_for(name)
+
+
+def test_rds():
+    with pytest.raises(InspercidadosError, match='cannot read .rds files: "a.rds"'):
+        reader_for("a.rds")

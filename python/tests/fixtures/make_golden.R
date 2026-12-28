@@ -138,13 +138,27 @@ selected <- lapply(selected, function(x) {
   return(x)
 })
 
+# Deposit metadata as the dataverse package parses it. The first two entries were
+# recorded from demo.dataverse.org.
+metadata <- jsonlite::fromJSON(file.path(fixtures, "dataverse", "metadata.json"))
+documentation <- lapply(metadata, function(meta) {
+  fields <- meta$metadataBlocks$citation$fields
+  return(list(
+    title = extract_field(fields, "title"),
+    description = extract_description(fields),
+    authors = extract_authors(fields),
+    year = extract_year(meta)
+  ))
+})
+
 jsonlite::write_json(
   list(
     list_datasets = datasets,
     list_resources = resources,
     list_projects = projects,
     resolve_dataset = resolved,
-    select_dv_file = selected
+    select_dv_file = selected,
+    documentation = documentation
   ),
   file.path(fixtures, "golden.json"),
   auto_unbox = TRUE,

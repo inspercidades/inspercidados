@@ -1,0 +1,103 @@
+{
+  "status": "OK",
+  "totalCount": 3,
+  "data": [
+    {
+      "label": "DATA for Science-Final.tab",
+      "restricted": false,
+      "version": 3,
+      "datasetVersionId": 352317,
+      "dataFile": {
+        "id": 2706962,
+        "persistentId": "doi:10.70122/FK2/JX0R3L/NSZQY3",
+        "pidURL": "https://doi.org/10.70122/FK2/JX0R3L/NSZQY3",
+        "filename": "DATA for Science-Final.tab",
+        "contentType": "text/tab-separated-values",
+        "friendlyType": "Tab-Delimited",
+        "filesize": 87707,
+        "storageIdentifier": "s3dir://iqssqa:1a0a97dedff-34f94edbf0ae",
+        "originalFileFormat": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "originalFormatLabel": "MS Excel Spreadsheet",
+        "originalFileSize": 14842198,
+        "originalFileName": "DATA for Science-Final.xlsx",
+        "UNF": "UNF:6:Wz1b+77BL2FaUHhc2gXUqw==",
+        "rootDataFileId": -1,
+        "checksum": {
+          "type": "SHA-256",
+          "value": "586717f0cf7174494094c3e9920cb80883907a7d50f872f8187e2e3c45401c86"
+        },
+        "tabularData": true,
+        "creationDate": "2026-09-16",
+        "publicationDate": "2026-09-16",
+        "lastUpdateTime": "2026-09-16T09:15:08Z",
+        "fileAccessRequest": true
+      }
+    },
+    {
+      "description": "Information on known Harvard repositories on GitHub, such as the number of stars, programming language, day last updated, number of open issues, size, number of forks, repository URL, create date, and description.",
+      "label": "2026-06-24.tab",
+      "restricted": false,
+      "directoryLabel": "data",
+      "version": 3,
+      "datasetVersionId": 353328,
+      "dataFile": {
+        "id": 2710670,
+        "persistentId": "doi:10.70122/FK2/MBVSRE/NXIQHW",
+        "pidURL": "https://doi.org/10.70122/FK2/MBVSRE/NXIQHW",
+        "filename": "2026-06-24.tab",
+        "contentType": "text/tab-separated-values",
+        "friendlyType": "Tab-Delimited",
+        "filesize": 26269,
+        "description": "Information on known Harvard repositories on GitHub, such as the number of stars, programming language, day last updated, number of open issues, size, number of forks, repository URL, create date, and description.",
+        "storageIdentifier": "s3dir://iqssqa:1a112e26bc8-e6f80fdfc1d7",
+        "originalFileFormat": "text/tsv",
+        "originalFormatLabel": "Tab-Separated Values",
+        "originalFileSize": 25314,
+        "originalFileName": "2026-06-24.tsv",
+        "UNF": "UNF:6:vIgJ8teWtcc/fzO8jxCagA==",
+        "rootDataFileId": -1,
+        "checksum": {
+          "type": "SHA-256",
+          "value": "a3707013dfa12a45a5ac3074511a3eb012fa5672643eaa0bcad7ec2896644e76"
+        },
+        "tabularData": true,
+        "creationDate": "2026-10-06",
+        "publicationDate": "2026-10-06",
+        "directoryLabel": "data",
+        "lastUpdateTime": "2026-10-06T20:23:52Z",
+        "fileAccessRequest": true
+      }
+    },
+    {
+      "label": "skincare_cleanser_reviews.tab",
+      "restricted": false,
+      "version": 3,
+      "datasetVersionId": 359230,
+      "dataFile": {
+        "id": 2729304,
+        "persistentId": "doi:10.70122/FK2/PYY1GH/OWRZS9",
+        "pidURL": "https://doi.org/10.70122/FK2/PYY1GH/OWRZS9",
+        "filename": "skincare_cleanser_reviews.tab",
+        "contentType": "text/tab-separated-values",
+        "friendlyType": "Tab-Delimited",
+        "filesize": 780,
+        "storageIdentifier": "s3dir://iqssqa:1a189cf6c36-264d5f59d944",
+        "originalFileFormat": "text/comma-separated-values",
+        "originalFormatLabel": "Comma Separated Values",
+        "originalFileSize": 823,
+        "originalFileName": "skincare_cleanser_reviews.csv",
+        "UNF": "UNF:6:yA+XA2Dsq1fqtCObFGyuQw==",
+        "rootDataFileId": -1,
+        "checksum": {
+          "type": "SHA-256",
+          "value": "dcd38ec5f75da687d53e2aa7516f633fa8ecaae865e4094db4bf7f71e9d5e93d"
+        },
+        "tabularData": true,
+        "creationDate": "2026-10-29",
+        "publicationDate": "2026-10-29",
+        "lastUpdateTime": "2026-10-29T22:58:41Z",
+        "fileAccessRequest": true
+      }
+    }
+  ]
+}

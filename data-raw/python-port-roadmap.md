@@ -2,8 +2,8 @@
 
 Internal planning note. This file lives in `data-raw/`, which `.Rbuildignore`
 excludes from the R build and pkgdown never renders. It describes how to build
-a Python client with function parity to the R package at version 0.7.0. Steps 0,
-1, and 2a of the delivery plan are done.
+a Python client with function parity to the R package at version 0.7.0. Steps 0
+to 2 of the delivery plan are done.
 
 Every contract below comes from the R sources (`R/*.R`), `NAMESPACE`,
 `inst/datasets.json`, `inst/projects.json`, the test suite, and `AGENTS.md`
@@ -233,7 +233,7 @@ not use it.
 
 Only request failures count. Validation errors, missing extras, and parsing
 errors pass through unchanged. The HTTP helper raises a private
-`_RequestError` carrying the status code. In `query_dataset()`, only
+`RequestError` carrying the status code. In `query_dataset()`, only
 `duckdb.IOException` and its subclass `duckdb.HTTPException` count as request
 failures, so a malformed file is never reported as an outage. A 404 is an
 `HTTPException` with `status_code` 404. This differs from R on purpose, since R
@@ -278,8 +278,8 @@ treats every DuckDB error as a request failure.
 `get_dataverse(x, filename=None, file_pattern=None, year=None, files=False)`:
 
 - Accepts aliases, bare DOIs, and URLs through `resolve_dataset()`.
-- A failed listing raises "may be restricted, unpublished, or withdrawn" with
-  the underlying message.
+- A failed listing raises with the underlying message. A 401, 403, or 404 adds
+  "may be restricted, unpublished, or withdrawn", which R always adds.
 - `files=True` returns the list of file names without downloading.
 - Treat the deposit as spatial if any file has a `gpkg` or `geojson`
   effective extension. Use non-strict selection.
@@ -366,7 +366,9 @@ python/
     _registry.py       fetch, schema gate, fallback, normalization
     _resolve.py        resolve_dataset(), resolve_resource_name()
     _select.py         select_dv_file(), format_priority(), extensions
-    _dataverse.py      file listing, metadata, download (urllib)
+    _http.py           one request function and the download (urllib)
+    _release.py        files served from GitHub
+    _dataverse.py      file listing, metadata, download, switch to the backup
     _readers.py        type -> reader map, optional-dependency checks
     discovery.py       list_datasets(), list_resources(), list_projects(), open_project()
     download.py        get_dataset(), get_dataverse()
@@ -476,9 +478,6 @@ files.
 
 Done when a live run reads all 21 resources available from GitHub with the same
 column names and row counts as R. `tests/test_live.py` runs this comparison.
-
-Until step 2b, `get_dataset()` raises for resources on Dataverse, even those with a
-backup, because it cannot tell whether Dataverse is offline.
 
 ### Step 2b: downloads from Dataverse
 
