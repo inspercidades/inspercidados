@@ -6,83 +6,34 @@ import urllib.error
 import urllib.request
 
 import pytest
-from conftest import FIXTURES, golden
-from test_download import Response, content, resource
+from conftest import (
+    API,
+    COPY,
+    DOI,
+    FIXTURES,
+    GITHUB,
+    LISTING,
+    VERSION,
+    Response,
+    golden,
+    resource,
+    use_registry,
+)
 
-from inspercidados import InspercidadosError, _registry, get_dataset, get_dataverse
-
-DOI = "10.60873/FK2/TEST"
-API = "https://dataverse.datascience.insper.edu.br/api"
-LISTING = f"{API}/datasets/:persistentId/versions/:latest/files?persistentId=doi:{DOI}"
-METADATA = LISTING.replace("/files", "")
-VERSION = f"{API}/info/version"
-BACKUP = "https://github.com/inspercidades/data-releases/releases/download/copia/"
+from inspercidados import InspercidadosError, get_dataset, get_dataverse
 
 # One resource with a backup that lacks the tab format, and one without a backup.
-COPY = {"repo": "inspercidades/data-releases", "tag": "copia", "files": "dados.csv"}
+BACKUP = COPY | {"files": "dados.csv"}
 RESOURCES = {
-    "dados": resource("^dados[.]", ["rds", "csv", "tab"], default=True, backup=COPY),
+    "dados": resource("^dados[.]", ["rds", "csv", "tab"], default=True, backup=BACKUP),
     "extra": resource("^extra[.]", "csv"),
     "dicionario": resource("^dados[.]", "csv", documentation_pattern="^dict[.]"),
 }
-REGISTRY = {"exemplo": {"doi": DOI, "status": "active", "resources": RESOURCES}}
 
 
-class Server:
-    """Stands in for Dataverse and GitHub. Paths in `broken` fail."""
-
-    def __init__(self):
-        self.urls = []
-        self.broken = {}
-        self.files = ["dados.csv", "dados.tab", "dados.rds", "extra.csv"]
-        self.listing = None
-        self.metadata = "two_authors"
-        self.uploads = {}
-
-    def go_offline(self, *parts):
-        for part in parts or ("dataverse.datascience",):
-            self.broken[part] = 503
-
-    def urlopen(self, request, timeout=None):
-        assert timeout
-        url = request.full_url
-        self.urls.append(url)
-        for part, failure in self.broken.items():
-            if part in url:
-                if isinstance(failure, int):
-                    raise urllib.error.HTTPError(url, failure, "Falhou", None, None)
-                if isinstance(failure, bytes):
-                    return Response(failure)
-                raise failure
-        return Response(self.body(url))
-
-    def body(self, url):
-        if url.startswith(BACKUP):
-            return content(url)
-        if url == VERSION:
-            return b"{}"
-        if url == LISTING:
-            files = self.listing or [
-                {"label": name, "dataFile": {"id": i}}
-                for i, name in enumerate(self.files)
-            ]
-            return json.dumps({"status": "OK", "data": files}).encode()
-        if url == METADATA:
-            path = FIXTURES / "dataverse" / "metadata.json"
-            data = json.loads(path.read_text(encoding="utf-8"))[self.metadata]
-            return json.dumps({"status": "OK", "data": data}).encode()
-        file = re.fullmatch(API + r"/access/datafile/(\d+)(\?format=original)?", url)
-        name = self.uploads.get(url) or self.files[int(file[1])]
-        return b"x\ty\n2\tb\n" if name.endswith(".tab") else content(name)
-
-
-@pytest.fixture
-def server(monkeypatch):
-    out = Server()
-    registry = {"datasets.json": REGISTRY, "projects.json": {}}
-    monkeypatch.setattr(_registry, "_cache", {"bundled": registry})
-    monkeypatch.setattr(urllib.request, "urlopen", out.urlopen)
-    return out
+@pytest.fixture(autouse=True)
+def registry(monkeypatch):
+    use_registry(monkeypatch, RESOURCES)
 
 
 def file_url(number, original=False):
@@ -124,6 +75,9 @@ def test_converted_files_are_read_as_uploaded(server):
         (FIXTURES / "dataverse" / "files.json").read_text(encoding="utf-8")
     )["data"]
     excel, text, csv = (file["dataFile"]["id"] for file in server.listing)
+    # The contents below are not the recorded ones.
+    for file in server.listing:
+        del file["dataFile"]["originalFileSize"]
     server.uploads = {
         file_url(excel, original=True): "a.xlsx",
         file_url(text, original=True): "a.tab",
@@ -144,6 +98,16 @@ def test_registered_tables_are_read_as_uploaded(server):
     server.uploads = {file_url(7, original=True): "dados.csv"}
     out = get_dataset("exemplo", format="tab")
     assert out.to_dict("list") == {"x": [1], "y": ["a"]}
+
+
+# Without the name of the upload, its format is unknown. The converted file is
+# always separated by tabs, and it is larger than listed because of its header.
+def test_converted_files_without_the_uploaded_name(server):
+    file = {"id": 1, "originalFileFormat": "text/csv", "filesize": 4}
+    server.listing = [{"label": "dados.tab", "dataFile": file}]
+    out = get_dataverse(DOI)
+    assert server.urls[-1] == file_url(1)
+    assert out.to_dict("list") == {"x": [2], "y": ["b"]}
 
 
 def test_docs_workbook(server):
@@ -172,9 +136,9 @@ def test_offline_reads_the_backup(server, broken):
     server.go_offline(*([broken, VERSION] if broken else []))
     with pytest.warns(UserWarning, match="Using the backup copy") as caught:
         out = get_dataset("exemplo", format="csv")
-    assert server.urls[-1] == BACKUP + "dados.csv"
+    assert server.urls[-1] == GITHUB + "dados.csv"
     assert out.to_dict("list") == {"x": [1], "y": ["a"]}
-    assert out.attrs == {"doi": DOI, "release": "inspercidades/data-releases@copia"}
+    assert out.attrs == {"doi": DOI, "release": "inspercidades/data-releases@test-tag"}
     # The warning points at the call, not at the package.
     assert caught[0].filename == __file__
 
@@ -199,11 +163,30 @@ def test_no_backup_while_dataverse_answers(server):
 # A withdrawn deposit answers 404. Serving its backup would undo the withdrawal,
 # even if the server stops answering right after.
 @pytest.mark.parametrize("path", [LISTING, "/access/datafile/"])
-def test_withdrawn_deposits_are_never_served(server, path):
-    server.broken = {path: 404, VERSION: 503}
-    with pytest.raises(InspercidadosError, match="404.*\n.*withdrawn"):
+@pytest.mark.parametrize("status", [401, 404])
+def test_withdrawn_deposits_are_never_served(server, path, status):
+    server.broken = {path: status, VERSION: 503}
+    with pytest.raises(InspercidadosError, match=f"{status}.*\n.*withdrawn"):
         get_dataset("exemplo", format="csv")
     assert not any("github.com" in url for url in server.urls)
+
+
+# Dataverse answers 403 to every request from some networks, such as GitHub's.
+def test_blocked_networks_read_the_backup(server):
+    server.broken = {"dataverse.datascience": 403}
+    with pytest.warns(UserWarning, match="Using the backup copy"):
+        get_dataset("exemplo")
+
+
+@pytest.mark.parametrize(
+    ("args", "error"),
+    [({"year": [2020]}, TypeError), ({"format": "xlsx"}, InspercidadosError)],
+)
+def test_wrong_arguments_are_not_reported_as_an_outage(server, args, error):
+    server.go_offline()
+    with pytest.raises(error, match="`year`|Available formats"):
+        get_dataset("exemplo", resource="extra", **args)
+    assert server.urls == []
 
 
 def test_offline_without_a_backup(server):
@@ -246,6 +229,23 @@ def test_picks_a_file(server):
     assert server.urls[-1] == file_url(3)
 
 
+def test_same_name_in_two_folders(server):
+    server.files = ["x.csv", "x.csv", "y.csv"]
+    server.listing = [
+        {"label": "x.csv", "directoryLabel": "a", "dataFile": {"id": 0}},
+        {"label": "x.csv", "directoryLabel": "b", "dataFile": {"id": 1}},
+        {"label": "y.csv", "directoryLabel": "b", "dataFile": {"id": 2}},
+    ]
+    assert get_dataverse(DOI, files=True) == ["a/x.csv", "b/x.csv", "y.csv"]
+    get_dataverse(DOI, filename="b/x.csv")
+    assert server.urls[-1] == file_url(1)
+    # Documentation stays documentation when its name comes with a folder.
+    for file in server.listing[:2]:
+        file["label"] = "Documentacao.csv"
+    get_dataverse(DOI)
+    assert server.urls[-1] == file_url(2)
+
+
 def test_ambiguous_files_warn_at_the_call(server):
     server.files = ["a_2019.csv", "a_2020.csv"]
     with pytest.warns(UserWarning, match='using "a_2019.csv"') as caught:
@@ -281,6 +281,25 @@ def test_rds_names_the_other_files(server):
 def test_failed_listings_say_why(server, failure, message):
     server.broken = {LISTING: failure}
     with pytest.raises(InspercidadosError, match=message):
+        get_dataverse(DOI)
+
+
+# The size comes from the listing, because the answer may not give one.
+@pytest.mark.parametrize("converted", [False, True])
+def test_downloads_shorter_than_listed_fail(server, monkeypatch, converted):
+    file = {"id": 0, "filesize": 5 if converted else 900}
+    if converted:
+        file |= {"originalFileName": "dados.csv", "originalFileSize": 900}
+    server.listing = [{"label": "dados.csv", "dataFile": file}]
+    server.uploads = {file_url(0, original=True): "dados.csv"}
+
+    def urlopen(request, timeout):
+        out = server.urlopen(request, timeout)
+        out.headers = {}
+        return out
+
+    monkeypatch.setattr(urllib.request, "urlopen", urlopen)
+    with pytest.raises(InspercidadosError, match="8 of 900 bytes"):
         get_dataverse(DOI)
 
 

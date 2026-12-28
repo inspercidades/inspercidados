@@ -81,3 +81,9 @@ def test_open_project_errors():
         ic.open_project("zzz")
     with pytest.raises(ic.InspercidadosError, match="No project is registered"):
         ic.open_project("mortalidade_sp_old")
+
+
+@pytest.mark.parametrize("spatial", ["no", "False", 2])
+def test_spatial_must_be_true_or_false(spatial):
+    with pytest.raises(TypeError, match="`spatial`"):
+        ic.list_datasets(spatial=spatial)

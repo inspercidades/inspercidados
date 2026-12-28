@@ -73,18 +73,22 @@ def compile_pattern(pattern, name, flags=0):
 
 def check_year(year):
     """`year` as text, or None."""
-    if year is None or (isinstance(year, str) and year):
-        return year
+    if year is None:
+        return None
     try:
-        if isinstance(year, bool):
+        if isinstance(year, bool) or year == "":
             raise TypeError
         # pandas turns integer columns with missing values into floats.
         if isinstance(year, float) and year.is_integer():
             year = int(year)
-        # Accepts int and NumPy integers.
-        return str(operator.index(year))
+        # index() accepts int and NumPy integers.
+        year = year if isinstance(year, str) else str(operator.index(year))
     except TypeError:
         raise TypeError("`year` must be a single year or None.") from None
+    # File names are searched for the year, and "20" would match all of them.
+    if not re.fullmatch(r"\d{4}", year):
+        raise ValueError(f"`year` must have four digits, not {quoted(year)}.")
+    return year
 
 
 def select_dv_file(
@@ -126,7 +130,7 @@ def select_dv_file(
     # Documentation workbooks share the deposit with the data and must never
     # be returned as the dataset itself.
     docs = re.compile(r"documenta|metadados|readme|metodologia", re.IGNORECASE)
-    candidates = [name for name in data if not docs.match(name)]
+    candidates = [name for name in data if not docs.match(name.rpartition("/")[2])]
     if not candidates:
         raise InspercidadosError(
             "This deposit contains only documentation files, no data.\n"

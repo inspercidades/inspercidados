@@ -14,6 +14,7 @@ from conftest import FIXTURES
 from inspercidados._registry import as_list, read_registry
 from inspercidados._select import effective_ext
 from inspercidados.download import _read_resource
+from inspercidados.query import _open_parquet
 
 pytestmark = pytest.mark.skipif(
     os.environ.get("INSPERCIDADOS_LIVE") != "true", reason="needs the network"
@@ -53,6 +54,26 @@ def test_same_columns_and_rows_as_r(monkeypatch, expected):
     if docs:
         assert list(out["docs"].columns) == expected["docs"]["columns"]
         assert len(out["docs"]) == expected["docs"]["rows"]
+
+
+def parquet_resources():
+    """Rows that R reads from the parquet files of each resource."""
+    rows = {}
+    for x in FILES:
+        if effective_ext(x["file"]) == "parquet":
+            key = (x["alias"], x["resource"], x["source"])
+            rows[key] = rows.get(key, 0) + x["rows"]
+    return rows.items()
+
+
+@pytest.mark.parametrize(("key", "rows"), parquet_resources(), ids=str)
+def test_queries_find_the_same_rows(key, rows):
+    pytest.importorskip("duckdb")
+    alias, name, source = key
+    entry = read_registry()[alias]
+    definition = entry["resources"][name]
+    out = _open_parquet(definition, entry["doi"], definition[source], year=None)
+    assert out.count("*").fetchall() == [(rows,)]
 
 
 def test_live_json_covers_the_registry():

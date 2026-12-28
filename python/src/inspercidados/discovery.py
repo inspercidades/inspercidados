@@ -68,6 +68,8 @@ def list_datasets(
     """
     if include not in _STATUSES:
         raise ValueError(f"`include` must be one of {quoted(_STATUSES)}.")
+    if spatial not in (True, False, None):
+        raise TypeError("`spatial` must be True, False, or None.")
     columns = ["alias", "title", "description", "theme", "region", "project"]
     columns += ["access", "is_spatial", "formats", "keywords", "doi"]
     rows = [
