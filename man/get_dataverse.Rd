@@ -17,7 +17,8 @@ get_dataverse(
 landing-page URL containing \code{persistentId=doi:...}.}
 
 \item{filename, file_pattern, year}{Optional selectors passed to the same
-file-picking logic used by \code{\link[=get_dataset]{get_dataset()}}.}
+file-picking logic used by \code{\link[=get_dataset]{get_dataset()}}. \code{year} must have four digits.
+For a range in a file name, use \code{file_pattern = "2019-2024"}.}
 
 \item{files}{Logical. If \code{TRUE}, list the deposit's files and return their
 names instead of downloading anything. Useful for inspecting an unfamiliar

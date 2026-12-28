@@ -1,6 +1,6 @@
 # inspercidados 0.7.3
 
-- Fixed `year` matching part of a year. `year = 20` returned the 2019 file in `get_dataset()`, `query_dataset()`, and `get_dataverse()`. It must now have four digits.
+- Fixed `year` matching part of a year in `get_dataset()`, `query_dataset()`, and `get_dataverse()`. `year = 20` matched the files of every year since 2000. It must now have four digits.
 - Fixed `list_datasets()` treating any `spatial` value other than `TRUE`, such as `1` or `"yes"`, as `FALSE`. `spatial` must now be `TRUE`, `FALSE`, or `NULL`.
 - Fixed `cite_dataset(format = "bibtex")` for datasets with several authors, which are now separated by `and` instead of semicolons.
 

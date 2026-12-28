@@ -107,6 +107,20 @@ test_that("select_dv_file() needs a full year", {
   )
 })
 
+test_that("get_dataverse() rejects part of a year before any request", {
+  local_mocked_bindings(
+    dataset_files = function(...) stop("Dataverse must not be contacted"),
+    .package = "dataverse"
+  )
+
+  for (files in c(TRUE, FALSE)) {
+    expect_error(
+      get_dataverse("10.60873/FK2/TEST", year = 20, files = files),
+      "four digits"
+    )
+  }
+})
+
 test_that("select_dv_file() errors on a year with no files", {
   expect_error(select_dv_file(files, year = 1999), "No files matched")
 })
