@@ -11,3 +11,16 @@ test_that("citation formatters produce stable output", {
     cat(format_ris(authors, "2025", "Base de Teste", doi_to_url(doi)))
   })
 })
+
+test_that("BibTeX separates authors with and", {
+  authors <- "Oike, Vinicius; Insper Cidades;Souza, Ana"
+
+  out <- format_bibtex(authors, "2025", "Base", "10.60873/FK2/TOXCRF")
+
+  expect_match(
+    out,
+    "author    = {Oike, Vinicius and Insper Cidades and Souza, Ana}",
+    fixed = TRUE
+  )
+  expect_match(out, "@dataset{Oike2025,", fixed = TRUE)
+})

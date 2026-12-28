@@ -1,3 +1,9 @@
+# inspercidados 0.7.3
+
+- Fixed `year` matching part of a year. `year = 20` returned the 2019 file in `get_dataset()`, `query_dataset()`, and `get_dataverse()`. It must now have four digits.
+- Fixed `list_datasets(spatial = "no")` returning the spatial datasets. `spatial` must now be `TRUE`, `FALSE`, or `NULL`.
+- Fixed `cite_dataset(format = "bibtex")` for datasets with several authors, which are now separated by `and` instead of semicolons.
+
 # inspercidados 0.7.2
 
 - Fixed `get_dataset(format = "xlsx")` returning empty columns when their text starts after row 1,000. The known cases are `turno_do_dia` and `mes` in `ilhas_calor_mare`, and `mes` in `qualidade_ar_mare`.

@@ -105,6 +105,13 @@ test_that("query_dataset() validates year before querying", {
   })
 })
 
+test_that("query_dataset() rejects part of a year", {
+  skip_if_not_installed("duckdb", "1.5.5")
+  skip_if_not_installed("dbplyr")
+
+  expect_error(query_dataset("pemob_anual", year = 20), "four digits")
+})
+
 test_that("duckdb_connection() loads a cached extension first", {
   skip_if_not_installed("DBI")
   skip_if_not_installed("duckdb")

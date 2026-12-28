@@ -98,6 +98,15 @@ test_that("select_dv_file() applies file_pattern", {
   )
 })
 
+test_that("select_dv_file() needs a full year", {
+  expect_error(select_dv_file(files, year = 20), "four digits")
+  expect_error(select_dv_file(files, year = "202"), "four digits")
+  expect_equal(
+    select_dv_file(files, year = "2023", prefer = "tab"),
+    select_dv_file(files, year = 2023, prefer = "tab")
+  )
+})
+
 test_that("select_dv_file() errors on a year with no files", {
   expect_error(select_dv_file(files, year = 1999), "No files matched")
 })

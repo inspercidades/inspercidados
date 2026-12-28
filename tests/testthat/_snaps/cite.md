@@ -8,7 +8,7 @@
       cat(format_bibtex(authors, "2025", "Base de Teste", doi))
     Output
       @dataset{Oike2025,
-        author    = {Oike, Vinicius; Insper Cidades},
+        author    = {Oike, Vinicius and Insper Cidades},
         title     = {Base de Teste},
         year      = {2025},
         publisher = {Insper Dataverse},

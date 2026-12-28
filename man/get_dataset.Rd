@@ -23,7 +23,7 @@ get_dataset(
 dataset. When \code{NULL}, the resource marked as the default is used. See
 \code{\link[=list_resources]{list_resources()}} for the available names.}
 
-\item{year}{An integer or character year used to filter files when a dataset
+\item{year}{A four-digit year used to filter files when a dataset
 contains several annual files (e.g. \code{year = 2023}).}
 
 \item{format}{An optional file format, such as \code{"parquet"}, \code{"gpkg"}, or

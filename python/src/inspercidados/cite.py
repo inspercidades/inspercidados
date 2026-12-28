@@ -40,9 +40,10 @@ def _text(authors, year, title, doi, url):
 
 def _bibtex(authors, year, title, doi, url):
     surname = re.sub("[^A-Za-z]", "", re.split("[,;]", authors)[0])
+    names = re.sub("; *", " and ", authors)
     return (
         f"@dataset{{{surname}{year},\n"
-        f"  author    = {{{authors}}},\n"
+        f"  author    = {{{names}}},\n"
         f"  title     = {{{title}}},\n"
         f"  year      = {{{year}}},\n"
         "  publisher = {Insper Dataverse},\n"

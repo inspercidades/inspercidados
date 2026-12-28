@@ -343,7 +343,8 @@ since R always reads a `.tab` as tab-separated.
   `dsDescription[].dsDescriptionValue`. Year comes from `publicationDate`,
   then `releaseTime`, then the current year. Missing authors become
   `"Insper Cidades"`.
-- Formats must match R byte for byte. The BibTeX key is the
+- Formats must match R byte for byte. BibTeX separates authors with `and`, and the
+  other formats start from the names joined by `; `. The BibTeX key is the
   first author's surname (text before the first `,` or `;`) plus the year, with
   everything outside `[A-Za-z]` removed from the name. `Gonçalves` becomes
   `Gonalves`, so do not use `str.isalpha()`.

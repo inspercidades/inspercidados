@@ -153,6 +153,24 @@ test_that("get_dataset() keeps Excel text that starts after row 1,000", {
   }
 })
 
+# The year is searched in the file names, and "20" is part of every one of them.
+test_that("get_dataset() rejects part of a year before downloading", {
+  state <- local_release_mocks()
+
+  for (year in list(20, "20", 2019.5)) {
+    expect_error(
+      inspercidados::get_dataset(
+        "example",
+        resource = "tabela",
+        year = year,
+        format = "csv"
+      ),
+      "four digits"
+    )
+  }
+  expect_length(state$urls, 0)
+})
+
 test_that("get_dataset() names the release tag when downloading", {
   local_release_mocks()
 

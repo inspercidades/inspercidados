@@ -16,7 +16,7 @@ query_dataset(dataset, ..., resource = NULL, year = NULL)
 dataset. When \code{NULL}, the resource marked as the default is used. See
 \code{\link[=list_resources]{list_resources()}} for the available names.}
 
-\item{year}{An integer or character year used to keep a single annual file.
+\item{year}{A four-digit year used to keep a single annual file.
 When \code{NULL}, every annual file is included.}
 }
 \value{

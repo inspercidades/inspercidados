@@ -391,6 +391,27 @@ DATA_EXTS <- c(
   "xls"
 )
 
+# `year` as text, or NULL. File names are searched for it, and part of a year,
+# such as 20, would match all of them.
+check_year <- function(year, call = rlang::caller_env()) {
+  if (is.null(year)) {
+    return(NULL)
+  }
+  if (!is.atomic(year) || length(year) != 1 || is.na(year)) {
+    cli::cli_abort(
+      "{.arg year} must be a single value or {.code NULL}.",
+      call = call
+    )
+  }
+  if (!grepl("^[0-9]{4}$", year)) {
+    cli::cli_abort(
+      "{.arg year} must have four digits, not {.val {year}}.",
+      call = call
+    )
+  }
+  return(as.character(year))
+}
+
 # Select a file from those available in the dataset.
 # `prefer` is a vector of extensions in priority order; the first extension
 # with a matching file wins.
@@ -441,12 +462,7 @@ select_dv_file <- function(
       cli::cli_abort("{.arg file_pattern} must be a valid regular expression.")
     }
   }
-  if (
-    !is.null(year) &&
-      (!is.atomic(year) || length(year) != 1 || is.na(year))
-  ) {
-    cli::cli_abort("{.arg year} must be a single value or {.code NULL}.")
-  }
+  year <- check_year(year)
 
   if (!is.null(filename)) {
     if (!filename %in% file_names) {
@@ -496,7 +512,7 @@ select_dv_file <- function(
   }
 
   if (!is.null(year)) {
-    m <- grepl(as.character(year), candidates, fixed = TRUE)
+    m <- grepl(year, candidates, fixed = TRUE)
     if (!any(m)) {
       cli::cli_abort(c(
         "No files matched {.arg year} {.val {year}}.",
