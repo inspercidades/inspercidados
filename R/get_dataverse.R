@@ -14,7 +14,8 @@
 #' @param x A DOI (`"10.60873/FK2/AOLEOI"`), a DOI URL, or a Dataverse
 #'   landing-page URL containing `persistentId=doi:...`.
 #' @param filename,file_pattern,year Optional selectors passed to the same
-#'   file-picking logic used by [get_dataset()].
+#'   file-picking logic used by [get_dataset()]. `year` must have four digits.
+#'   For a range in a file name, use `file_pattern = "2019-2024"`.
 #' @param files Logical. If `TRUE`, list the deposit's files and return their
 #'   names instead of downloading anything. Useful for inspecting an unfamiliar
 #'   deposit first.
@@ -48,6 +49,7 @@ get_dataverse <- function(
   files = FALSE
 ) {
   doi <- resolve_dataset(x)
+  year <- check_year(year)
   doi_url <- doi_to_url(doi)
   server <- insper_server()
 

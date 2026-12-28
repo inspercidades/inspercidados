@@ -229,6 +229,13 @@ def test_picks_a_file(server):
     assert server.urls[-1] == file_url(3)
 
 
+@pytest.mark.parametrize("files", [True, False])
+def test_part_of_a_year_fails_before_any_request(server, files):
+    with pytest.raises(ValueError, match="four digits"):
+        get_dataverse(DOI, year=20, files=files)
+    assert server.urls == []
+
+
 def test_same_name_in_two_folders(server):
     server.files = ["x.csv", "x.csv", "y.csv"]
     server.listing = [

@@ -24,7 +24,7 @@
 #' first call. The cache is stored under `~/.duckdb`.
 #'
 #' @inheritParams get_dataset
-#' @param year An integer or character year used to keep a single annual file.
+#' @param year A four-digit year used to keep a single annual file.
 #'   When `NULL`, every annual file is included.
 #'
 #' @return A lazy [dbplyr][dbplyr::dbplyr] table (`tbl_duckdb_connection`)
@@ -67,12 +67,7 @@ query_dataset <- function(dataset, ..., resource = NULL, year = NULL) {
   doi <- resolve_dataset(dataset)
   resource <- resolve_resource_name(entry, dataset, resource)
   definition <- entry[["resources"]][[resource]]
-  if (
-    !is.null(year) &&
-      (!is.atomic(year) || length(year) != 1 || is.na(year))
-  ) {
-    cli::cli_abort("{.arg year} must be a single value or {.code NULL}.")
-  }
+  year <- check_year(year)
   if (!"parquet" %in% unlist(definition[["formats"]])) {
     cli::cli_abort(c(
       "Resource {.val {resource}} of {.val {dataset}} has no parquet file.",

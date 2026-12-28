@@ -61,6 +61,13 @@ test_that("list_resources() describes logical resources", {
   expect_equal(out$is_spatial, c(FALSE, TRUE))
 })
 
+test_that("list_datasets() accepts only TRUE or FALSE as `spatial`", {
+  for (spatial in list("no", "FALSE", 1, NA, c(TRUE, FALSE))) {
+    expect_error(list_datasets(spatial = spatial), "`spatial` must be")
+  }
+  expect_false(any(list_datasets(spatial = FALSE)$is_spatial))
+})
+
 test_that("list_resources() reports registered years", {
   out <- list_resources("pemob_anual")
 

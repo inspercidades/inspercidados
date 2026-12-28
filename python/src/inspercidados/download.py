@@ -130,6 +130,7 @@ def get_dataverse(x, *, filename=None, file_pattern=None, year=None, files=False
     >>> get_dataverse("10.60873/FK2/YWXLQS", files=True)  # doctest: +SKIP
     """
     doi = resolve_dataset(x)
+    year = check_year(year)
     _log.info("Fetching file list for %s", doi)
     listing = list_files(doi)
     labels = [file.label for file in listing]

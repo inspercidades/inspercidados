@@ -29,7 +29,7 @@
 #' @param resource The name of a logical resource within the registered
 #'   dataset. When `NULL`, the resource marked as the default is used. See
 #'   [list_resources()] for the available names.
-#' @param year An integer or character year used to filter files when a dataset
+#' @param year A four-digit year used to filter files when a dataset
 #'   contains several annual files (e.g. `year = 2023`).
 #' @param format An optional file format, such as `"parquet"`, `"gpkg"`, or
 #'   `"xlsx"`. The format must be available for the selected resource.
@@ -87,12 +87,7 @@ get_dataset <- function(
   resources <- entry[["resources"]]
   resource <- resolve_resource_name(entry, dataset, resource)
   definition <- resources[[resource]]
-  if (
-    !is.null(year) &&
-      (!is.atomic(year) || length(year) != 1 || is.na(year))
-  ) {
-    cli::cli_abort("{.arg year} must be a single value or {.code NULL}.")
-  }
+  year <- check_year(year)
 
   spatial <- isTRUE(definition[["is_spatial"]])
   if (spatial && is.null(format) && !rlang::is_installed("sf")) {

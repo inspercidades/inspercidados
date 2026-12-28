@@ -61,7 +61,7 @@ format_bibtex <- function(authors, year, title, doi) {
     key,
     ",\n",
     "  author    = {",
-    authors,
+    gsub("; *", " and ", authors),
     "},\n",
     "  title     = {",
     title,

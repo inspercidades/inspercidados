@@ -54,6 +54,11 @@ list_datasets <- function(
   include = c("active", "catalogued", "all")
 ) {
   include <- match.arg(include)
+  if (!is.null(spatial) && !isTRUE(spatial) && !isFALSE(spatial)) {
+    cli::cli_abort(
+      "{.arg spatial} must be {.code TRUE}, {.code FALSE}, or {.code NULL}."
+    )
+  }
   reg <- read_registry()
 
   keep_status <- switch(
@@ -100,7 +105,7 @@ list_datasets <- function(
   out <- filter_col(out, "project", project)
 
   if (!is.null(spatial)) {
-    out <- out[out$is_spatial == isTRUE(spatial), ]
+    out <- out[out$is_spatial == spatial, ]
   }
 
   if (nrow(out) == 0) {
